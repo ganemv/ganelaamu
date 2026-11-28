@@ -411,9 +411,8 @@
     });
   });
 
-  /* ---------------------------------------------------------------- login */
+  /* ---------------------------------------------------------------- login mock buttons */
 
-  var loginForm = doc.querySelector('[data-login-form]');
   var toast = doc.querySelector('[data-login-toast]');
   var toastTimer = null;
   var showToast = function () {
@@ -425,12 +424,6 @@
     }, 2600);
   };
 
-  if (loginForm) {
-    loginForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      showToast();
-    });
-  }
   doc.querySelectorAll('[data-forgot], .btn-google').forEach(function (button) {
     button.addEventListener('click', showToast);
   });
