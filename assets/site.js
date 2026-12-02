@@ -510,6 +510,481 @@
     });
   }
 
+  /* ---------------------------------------------------------------- social app */
+
+  var feedList = doc.getElementById('social-feed-list');
+  var feedSeedEl = doc.getElementById('eveyla-feed-seed');
+  var storeProfilesEl = doc.getElementById('eveyla-store-profiles');
+
+  if (feedList && feedSeedEl) {
+    var POSTS_STORAGE_KEY = 'eveyla-social-posts-v1';
+    var PROFILE_STORAGE_KEY = 'eveyla-seller-defaults-v1';
+    var activeTab = 'feed';
+    var activeFeedCat = 'all';
+    var uploadedImageDataUrl = '';
+
+    var storeProfiles = {};
+    try {
+      storeProfiles = JSON.parse(storeProfilesEl ? storeProfilesEl.textContent : '{}');
+    } catch (e) {
+      storeProfiles = {};
+    }
+
+    var seedPostsRaw = [];
+    try {
+      seedPostsRaw = JSON.parse(feedSeedEl.textContent || '[]');
+    } catch (e) {
+      seedPostsRaw = [];
+    }
+
+    var nowMs = Date.now();
+    var seedPosts = seedPostsRaw.map(function (p) {
+      var created = nowMs - (p.ageMinutes || 15) * 60000;
+      return Object.assign({}, p, {
+        createdAt: created,
+        expiresAt: created + (p.durationHours || 48) * 3600000
+      });
+    });
+
+    function loadUserPosts() {
+      try {
+        var raw = localStorage.getItem(POSTS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUserPosts(list) {
+      try {
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showSocialToast('Could not save post locally (storage full).', true);
+      }
+    }
+
+    function getActivePosts() {
+      var currentNow = Date.now();
+      var combined = loadUserPosts().concat(seedPosts);
+      return combined
+        .filter(function (p) { return !p.expiresAt || p.expiresAt > currentNow; })
+        .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    }
+
+    function showSocialToast(msg, isError) {
+      var toastEl = doc.getElementById('social-toast');
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.style.background = isError ? '#dc2626' : '#12a150';
+      toastEl.classList.remove('is-hidden');
+      window.setTimeout(function () { toastEl.classList.add('is-hidden'); }, 3000);
+    }
+
+    function formatRelativeTime(ts) {
+      var diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return 'Just now';
+      var diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return diffMin + 'm ago';
+      var diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return diffHr + 'h ago';
+      return Math.floor(diffHr / 24) + 'd ago';
+    }
+
+    function formatTimeLeft(expiresAt) {
+      var leftMs = expiresAt - Date.now();
+      if (leftMs <= 0) return { text: 'Expired', urgent: true };
+      var leftMin = Math.ceil(leftMs / 60000);
+      if (leftMin < 60) return { text: leftMin + 'm left', urgent: true };
+      var leftHr = Math.floor(leftMin / 60);
+      if (leftHr < 24) return { text: leftHr + 'h left', urgent: leftHr <= 3 };
+      var leftDays = Math.floor(leftHr / 24);
+      var remHr = leftHr % 24;
+      return { text: leftDays + 'd' + (remHr ? ' ' + remHr + 'h' : '') + ' left', urgent: false };
+    }
+
+    function avatarHtml(name, logoUrl, cls) {
+      if (logoUrl) {
+        return '<img class="' + cls + '" src="' + escapeAttr(logoUrl) + '" alt="" loading="lazy">';
+      }
+      var initials = String(name || '?').trim().slice(0, 2).toUpperCase();
+      return '<span class="' + cls + ' avatar-fallback">' + escapeHtml(initials) + '</span>';
+    }
+
+    function renderFeed() {
+      var posts = getActivePosts();
+      if (activeFeedCat !== 'all') {
+        posts = posts.filter(function (p) { return p.categorySlug === activeFeedCat; });
+      }
+      if (!posts.length) {
+        feedList.innerHTML =
+          '<div class="feed-empty">' +
+          '<h3>No active posts in this category</h3>' +
+          '<p>Be the first to post an item for sale here!</p>' +
+          '<button type="button" class="btn-primary" data-open-composer>+ Post Item</button>' +
+          '</div>';
+        return;
+      }
+
+      feedList.innerHTML = posts.map(function (post) {
+        var left = formatTimeLeft(post.expiresAt);
+        var priceHtml = Number(post.price) > 0
+          ? '<span class="post-price-tag">MVR ' + escapeHtml(post.price) + '</span>'
+          : '';
+        var verifiedBadge = post.verified ? '<span class="post-verified" title="Verified seller">✓</span>' : '';
+        var imgHtml = post.image
+          ? '<div class="post-media" data-view-post="' + escapeAttr(post.id) + '">' +
+              '<img src="' + escapeAttr(post.image) + '" alt="' + escapeAttr(post.itemName || post.caption) + '" loading="lazy">' +
+              priceHtml +
+            '</div>'
+          : (priceHtml ? '<div class="post-price-inline">' + priceHtml + '</div>' : '');
+
+        return (
+          '<article class="feed-card" data-post-id="' + escapeAttr(post.id) + '">' +
+            '<div class="post-card-head">' +
+              '<button type="button" class="post-author-btn" data-open-store="' + escapeAttr(post.storeSlug) + '" data-store-name="' + escapeAttr(post.storeName) + '">' +
+                avatarHtml(post.storeName, post.storeLogo, 'post-avatar') +
+                '<span class="post-author-meta">' +
+                  '<span class="post-author-name">' + escapeHtml(post.storeName) + verifiedBadge + '</span>' +
+                  '<span class="post-author-sub">' + escapeHtml(post.island || 'Malé') + ' · ' + formatRelativeTime(post.createdAt) + '</span>' +
+                '</span>' +
+              '</button>' +
+              '<span class="post-timebound-pill' + (left.urgent ? ' is-urgent' : '') + '">⏱ ' + escapeHtml(left.text) + '</span>' +
+            '</div>' +
+            imgHtml +
+            '<div class="post-card-body" data-view-post="' + escapeAttr(post.id) + '">' +
+              (post.itemName ? '<h3 class="post-item-title">' + escapeHtml(post.itemName) + '</h3>' : '') +
+              '<p class="post-caption">' + escapeHtml(post.caption) + '</p>' +
+            '</div>' +
+            '<div class="post-card-foot">' +
+              '<button type="button" class="post-cat-pill" data-filter-cat="' + escapeAttr(post.categorySlug) + '">#' + escapeHtml(post.categoryTitle || post.categorySlug) + '</button>' +
+              '<button type="button" class="post-buy-btn" data-view-post="' + escapeAttr(post.id) + '">Tap to buy →</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    // Tab Switching (Feed vs Stores)
+    function switchAppTab(tabName) {
+      activeTab = tabName;
+      doc.querySelectorAll('[data-app-tab]').forEach(function (btn) {
+        var on = btn.getAttribute('data-app-tab') === tabName;
+        btn.classList.toggle('is-active', on);
+        if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      doc.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
+        panel.classList.toggle('is-hidden', panel.getAttribute('data-tab-panel') !== tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    doc.addEventListener('click', function (event) {
+      var tabBtn = event.target.closest('[data-app-tab]');
+      if (tabBtn) {
+        switchAppTab(tabBtn.getAttribute('data-app-tab'));
+        return;
+      }
+
+      var openComposerBtn = event.target.closest('[data-open-composer]');
+      if (openComposerBtn) {
+        openModal('post-composer-modal');
+        return;
+      }
+
+      var closeModalBtn = event.target.closest('[data-close-modal]');
+      if (closeModalBtn) {
+        closeModal(closeModalBtn.getAttribute('data-close-modal'));
+        return;
+      }
+
+      var viewPostBtn = event.target.closest('[data-view-post]');
+      if (viewPostBtn) {
+        openPostDetail(viewPostBtn.getAttribute('data-view-post'));
+        return;
+      }
+
+      var storeBtn = event.target.closest('[data-open-store]');
+      if (storeBtn) {
+        openStoreProfile(storeBtn.getAttribute('data-open-store'), storeBtn.getAttribute('data-store-name'));
+        return;
+      }
+
+      var filterCatBtn = event.target.closest('[data-filter-cat]');
+      if (filterCatBtn) {
+        setFeedCategory(filterCatBtn.getAttribute('data-filter-cat'));
+        return;
+      }
+
+      var feedCatChip = event.target.closest('[data-feed-cat]');
+      if (feedCatChip) {
+        setFeedCategory(feedCatChip.getAttribute('data-feed-cat'));
+        return;
+      }
+
+      // Intercept clicks on store cards/rows in the Stores tab to open their Store Profile
+      var storeLink = event.target.closest('.shop-card a[href^="/shop/"], .shop-row[href^="/shop/"]');
+      if (storeLink) {
+        var href = storeLink.getAttribute('href') || '';
+        var slug = href.replace(/^\/shop\//, '').replace(/\/$/, '');
+        if (slug && storeProfiles[slug]) {
+          event.preventDefault();
+          openStoreProfile(slug, storeProfiles[slug].name);
+        }
+      }
+    });
+
+    function setFeedCategory(slug) {
+      activeFeedCat = slug || 'all';
+      doc.querySelectorAll('[data-feed-cat]').forEach(function (chip) {
+        var on = chip.getAttribute('data-feed-cat') === activeFeedCat;
+        chip.classList.toggle('is-selected', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (activeTab !== 'feed') switchAppTab('feed');
+      renderFeed();
+    }
+
+    function openModal(id) {
+      var el = doc.getElementById(id);
+      if (!el) return;
+      el.classList.remove('is-hidden');
+      doc.body.classList.add('sheet-open');
+    }
+
+    function closeModal(id) {
+      var el = doc.getElementById(id);
+      if (!el) return;
+      el.classList.add('is-hidden');
+      if (!doc.querySelector('.social-modal-backdrop:not(.is-hidden)')) {
+        doc.body.classList.remove('sheet-open');
+      }
+    }
+
+    doc.querySelectorAll('.social-modal-backdrop').forEach(function (backdrop) {
+      backdrop.addEventListener('click', function (e) {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        doc.querySelectorAll('.social-modal-backdrop:not(.is-hidden)').forEach(function (m) {
+          closeModal(m.id);
+        });
+      }
+    });
+
+    function openPostDetail(postId) {
+      var post = getActivePosts().find(function (p) { return String(p.id) === String(postId); });
+      if (!post) return;
+
+      var storeBtn = doc.getElementById('detail-store-btn');
+      storeBtn.setAttribute('data-open-store', post.storeSlug);
+      storeBtn.setAttribute('data-store-name', post.storeName);
+
+      doc.getElementById('detail-store-avatar').innerHTML = avatarHtml(post.storeName, post.storeLogo, 'post-avatar');
+      doc.getElementById('detail-store-name').textContent = post.storeName + (post.verified ? ' ✓' : '');
+      doc.getElementById('detail-store-meta').textContent = (post.island || 'Malé') + ' · Posted ' + formatRelativeTime(post.createdAt);
+
+      var mediaWrap = doc.getElementById('detail-media-wrap');
+      var detailImg = doc.getElementById('detail-image');
+      if (post.image) {
+        detailImg.src = post.image;
+        detailImg.alt = post.itemName || post.caption;
+        mediaWrap.classList.remove('is-hidden');
+      } else {
+        mediaWrap.classList.add('is-hidden');
+      }
+
+      doc.getElementById('detail-category').textContent = '#' + (post.categoryTitle || post.categorySlug);
+      var left = formatTimeLeft(post.expiresAt);
+      var expiryEl = doc.getElementById('detail-expiry');
+      expiryEl.textContent = '⏱ ' + left.text;
+      expiryEl.className = 'post-timebound-pill' + (left.urgent ? ' is-urgent' : '');
+
+      doc.getElementById('detail-item-title').textContent = post.itemName || 'Item for sale';
+      doc.getElementById('detail-price').textContent = Number(post.price) > 0 ? 'MVR ' + post.price : 'Price on request';
+      doc.getElementById('detail-caption').textContent = post.caption;
+
+      var cleanWa = String(post.whatsapp || '').replace(/[^\d]/g, '');
+      var orderMsg = encodeURIComponent('Hi ' + post.storeName + '! I saw your post on Eveyla for "' + (post.itemName || post.caption.slice(0, 40)) + '"' + (Number(post.price) > 0 ? ' (MVR ' + post.price + ')' : '') + ' and would like to buy it.');
+      var actionsHtml = '';
+      if (cleanWa) {
+        actionsHtml += '<a class="btn-primary detail-action-btn" href="https://wa.me/' + cleanWa + '?text=' + orderMsg + '" target="_blank" rel="noopener">Buy on WhatsApp</a>';
+      }
+      if (post.viber) {
+        actionsHtml += '<a class="btn-secondary detail-action-btn" href="viber://chat?number=' + encodeURIComponent(post.viber) + '">Order on Viber</a>';
+      }
+      actionsHtml += '<button type="button" class="btn-secondary detail-action-btn" id="detail-quick-buy-btn">Send Buy Request</button>';
+
+      var buyActionsEl = doc.getElementById('detail-buy-actions');
+      buyActionsEl.innerHTML = actionsHtml;
+      doc.getElementById('detail-quick-buy-btn').addEventListener('click', function () {
+        showSocialToast('Order interest sent to ' + post.storeName + '!', false);
+        closeModal('post-detail-modal');
+      });
+
+      openModal('post-detail-modal');
+    }
+
+    function openStoreProfile(storeSlug, fallbackName) {
+      closeModal('post-detail-modal');
+      var profile = storeProfiles[storeSlug] || {
+        slug: storeSlug,
+        name: fallbackName || storeSlug || 'Local Seller',
+        logo: null,
+        island: 'Malé',
+        verified: false,
+        deliveryMeta: 'Direct order',
+        description: 'Community seller on Eveyla.',
+        whatsapp: '',
+        viber: ''
+      };
+
+      var storePosts = getActivePosts().filter(function (p) {
+        return p.storeSlug === storeSlug || (fallbackName && p.storeName === fallbackName);
+      });
+      if (!profile.whatsapp && storePosts[0] && storePosts[0].whatsapp) {
+        profile.whatsapp = storePosts[0].whatsapp;
+      }
+
+      doc.getElementById('profile-avatar').innerHTML = avatarHtml(profile.name, profile.logo, 'profile-avatar-img');
+      doc.getElementById('profile-store-name').textContent = profile.name + (profile.verified ? ' ✓' : '');
+      doc.getElementById('profile-store-meta').textContent = (profile.island || 'Malé') + ' · ' + (profile.deliveryMeta || 'Local seller');
+      doc.getElementById('profile-store-desc').textContent = profile.description || '';
+
+      var contactHtml = '';
+      var cleanWa = String(profile.whatsapp || '').replace(/[^\d]/g, '');
+      if (cleanWa) {
+        contactHtml += '<a class="btn-primary" href="https://wa.me/' + cleanWa + '" target="_blank" rel="noopener">Message on WhatsApp</a>';
+      }
+      if (profile.viber) {
+        contactHtml += '<a class="btn-secondary" href="viber://chat?number=' + encodeURIComponent(profile.viber) + '">Message on Viber</a>';
+      }
+      doc.getElementById('profile-contact-actions').innerHTML = contactHtml;
+
+      doc.getElementById('profile-posts-count').textContent = String(storePosts.length);
+      var grid = doc.getElementById('profile-posts-grid');
+      if (!storePosts.length) {
+        grid.innerHTML = '<p class="profile-empty-posts">No active timebound posts right now.</p>';
+      } else {
+        grid.innerHTML = storePosts.map(function (p) {
+          var left = formatTimeLeft(p.expiresAt);
+          return (
+            '<button type="button" class="profile-post-tile" data-view-post="' + escapeAttr(p.id) + '">' +
+              (p.image
+                ? '<img src="' + escapeAttr(p.image) + '" alt="' + escapeAttr(p.itemName || '') + '" loading="lazy">'
+                : '<div class="profile-post-text-thumb">' + escapeHtml((p.itemName || p.caption).slice(0, 40)) + '</div>') +
+              '<span class="profile-post-overlay">' +
+                (Number(p.price) > 0 ? '<strong>MVR ' + escapeHtml(p.price) + '</strong>' : '') +
+                '<small>⏱ ' + escapeHtml(left.text) + '</small>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      openModal('store-profile-modal');
+    }
+
+    // Composer: Image upload compression + form submission
+    var fileInput = doc.getElementById('post-image-file');
+    var previewImg = doc.getElementById('post-image-preview');
+    var uploadLabel = doc.getElementById('composer-upload-label');
+    var composerForm = doc.getElementById('post-composer-form');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 900;
+            var scale = Math.min(1, maxW / img.width);
+            var canvas = doc.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            uploadedImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            previewImg.src = uploadedImageDataUrl;
+            previewImg.classList.remove('is-hidden');
+            uploadLabel.classList.add('is-hidden');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Pre-fill seller details if saved previously
+    try {
+      var savedSeller = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}');
+      if (savedSeller.storeName) doc.getElementById('post-store-name').value = savedSeller.storeName;
+      if (savedSeller.whatsapp) doc.getElementById('post-whatsapp').value = savedSeller.whatsapp;
+      if (savedSeller.island) doc.getElementById('post-island').value = savedSeller.island;
+    } catch (e) { /* ignore */ }
+
+    if (composerForm) {
+      composerForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var catSelect = doc.getElementById('post-category');
+        var catSlug = catSelect.value;
+        var catTitle = catSelect.options[catSelect.selectedIndex].textContent;
+        var storeName = doc.getElementById('post-store-name').value.trim();
+        var storeSlug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'user-seller';
+        var whatsapp = doc.getElementById('post-whatsapp').value.trim();
+        var island = doc.getElementById('post-island').value.trim() || 'Malé';
+        var durationHours = Number(doc.getElementById('post-duration').value) || 48;
+        var imageUrl = uploadedImageDataUrl || doc.getElementById('post-image-url').value.trim();
+        var created = Date.now();
+
+        var newPost = {
+          id: 'post-' + created,
+          storeSlug: storeSlug,
+          storeName: storeName,
+          storeLogo: null,
+          verified: false,
+          island: island,
+          whatsapp: whatsapp,
+          viber: whatsapp,
+          categorySlug: catSlug,
+          categoryTitle: catTitle,
+          itemName: doc.getElementById('post-item-name').value.trim(),
+          price: Number(doc.getElementById('post-price').value) || 0,
+          caption: doc.getElementById('post-caption').value.trim(),
+          image: imageUrl,
+          createdAt: created,
+          expiresAt: created + durationHours * 3600000
+        };
+
+        var userPosts = loadUserPosts();
+        userPosts.unshift(newPost);
+        saveUserPosts(userPosts);
+
+        try {
+          localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ storeName: storeName, whatsapp: whatsapp, island: island }));
+        } catch (err) { /* ignore */ }
+
+        uploadedImageDataUrl = '';
+        composerForm.reset();
+        previewImg.classList.add('is-hidden');
+        uploadLabel.classList.remove('is-hidden');
+        doc.getElementById('post-store-name').value = storeName;
+        doc.getElementById('post-whatsapp').value = whatsapp;
+        doc.getElementById('post-island').value = island;
+
+        closeModal('post-composer-modal');
+        setFeedCategory('all');
+        showSocialToast('Your timebound post is live at the top of the feed!', false);
+      });
+    }
+
+    renderFeed();
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (char) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
