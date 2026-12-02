@@ -656,12 +656,63 @@
               '<p class="post-caption">' + escapeHtml(post.caption) + '</p>' +
             '</div>' +
             '<div class="post-card-foot">' +
-              '<button type="button" class="post-cat-pill" data-filter-cat="' + escapeAttr(post.categorySlug) + '">#' + escapeHtml(post.categoryTitle || post.categorySlug) + '</button>' +
+              '<div class="post-foot-tags">' +
+                '<button type="button" class="post-cat-pill" data-filter-cat="' + escapeAttr(post.categorySlug) + '">#' + escapeHtml(post.categoryTitle || post.categorySlug) + '</button>' +
+                (post.availability ? '<span class="post-avail-pill' + (post.availability === 'Ready In Stock' ? ' is-ready' : '') + '">' + escapeHtml(post.availability) + '</span>' : '') +
+              '</div>' +
               '<button type="button" class="post-buy-btn" data-view-post="' + escapeAttr(post.id) + '">Tap to buy →</button>' +
             '</div>' +
           '</article>'
         );
       }).join('');
+    }
+
+    function renderStoresDirectory() {
+      var container = doc.getElementById('stores-dynamic-directory');
+      if (!container) return;
+      var activePosts = getActivePosts();
+      var bySlug = {};
+      activePosts.forEach(function (p) {
+        var key = p.storeSlug || p.storeName;
+        if (!bySlug[key]) {
+          bySlug[key] = {
+            slug: p.storeSlug,
+            name: p.storeName,
+            logo: p.storeLogo,
+            island: p.island || 'Malé',
+            categoryTitle: p.categoryTitle || '',
+            count: 0
+          };
+        }
+        bySlug[key].count += 1;
+      });
+      var storesList = Object.keys(bySlug).map(function (k) { return bySlug[k]; });
+      if (!storesList.length) {
+        container.innerHTML =
+          '<div class="feed-empty">' +
+          '<h3>No stores yet</h3>' +
+          '<p>Post an item for sale and your store profile will appear here.</p>' +
+          '<button type="button" class="btn-primary" data-open-composer>+ Post Item</button>' +
+          '</div>';
+        return;
+      }
+      container.innerHTML =
+        '<section class="home-section"><h2 class="section-title">Active Stores (' + storesList.length + ')</h2>' +
+        '<div class="shop-grid">' +
+        storesList.map(function (s) {
+          return (
+            '<button type="button" class="shop-card" style="text-align:left;cursor:pointer;" data-open-store="' + escapeAttr(s.slug) + '" data-store-name="' + escapeAttr(s.name) + '">' +
+              '<div class="card-head">' +
+                avatarHtml(s.name, s.logo, 'card-logo') +
+                '<div class="card-copy">' +
+                  '<div class="card-title">' + escapeHtml(s.name) + '</div>' +
+                  '<div class="card-meta">' + escapeHtml(s.island) + ' · ' + s.count + ' active post' + (s.count === 1 ? '' : 's') + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('') +
+        '</div></section>';
     }
 
     // Tab Switching (Feed vs Stores)
@@ -796,7 +847,7 @@
         mediaWrap.classList.add('is-hidden');
       }
 
-      doc.getElementById('detail-category').textContent = '#' + (post.categoryTitle || post.categorySlug);
+      doc.getElementById('detail-category').textContent = '#' + (post.categoryTitle || post.categorySlug) + (post.availability ? ' · ' + post.availability : '');
       var left = formatTimeLeft(post.expiresAt);
       var expiryEl = doc.getElementById('detail-expiry');
       expiryEl.textContent = '⏱ ' + left.text;
@@ -938,6 +989,8 @@
         var whatsapp = doc.getElementById('post-whatsapp').value.trim();
         var island = doc.getElementById('post-island').value.trim() || 'Malé';
         var durationHours = Number(doc.getElementById('post-duration').value) || 48;
+        var availRadio = composerForm.querySelector('input[name="availability"]:checked');
+        var availability = availRadio ? availRadio.value : 'Taking Orders';
         var imageUrl = uploadedImageDataUrl || doc.getElementById('post-image-url').value.trim();
         var created = Date.now();
 
@@ -952,6 +1005,7 @@
           viber: whatsapp,
           categorySlug: catSlug,
           categoryTitle: catTitle,
+          availability: availability,
           itemName: doc.getElementById('post-item-name').value.trim(),
           price: Number(doc.getElementById('post-price').value) || 0,
           caption: doc.getElementById('post-caption').value.trim(),
@@ -978,11 +1032,13 @@
 
         closeModal('post-composer-modal');
         setFeedCategory('all');
+        renderStoresDirectory();
         showSocialToast('Your timebound post is live at the top of the feed!', false);
       });
     }
 
     renderFeed();
+    renderStoresDirectory();
   }
 
   function escapeHtml(value) {

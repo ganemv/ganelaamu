@@ -1633,3 +1633,106 @@ body.sheet-open { overflow: hidden; }
   color: var(--ink-500);
   font-size: 13.5px;
 }
+
+/* 3-Step Product Listing Composer Additions */
+.composer-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.composer-plus-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green-500);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.composer-seller-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green-500);
+  background: rgba(18, 161, 80, 0.12);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.composer-step-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.composer-step-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-800);
+}
+.composer-upload-box {
+  border-color: rgba(18, 161, 80, 0.45);
+}
+.price-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.price-prefix {
+  position: absolute;
+  left: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-500);
+  pointer-events: none;
+}
+.price-input-wrap input {
+  padding-left: 46px;
+}
+.availability-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.availability-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ink-300);
+  background: var(--ink-50);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-800);
+  cursor: pointer;
+}
+.availability-option:has(input:checked) {
+  border-color: var(--green-500);
+  background: rgba(18, 161, 80, 0.08);
+}
+.publish-listing-btn {
+  margin-top: 4px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.post-foot-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.post-avail-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+.post-avail-pill.is-ready {
+  background: rgba(18, 161, 80, 0.14);
+  color: var(--green-500);
+}
