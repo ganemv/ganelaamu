@@ -390,7 +390,7 @@
       <option value="Groceries">Groceries</option><option value="Home food">Home food</option><option value="Restaurant &amp; café">Restaurant &amp; café</option><option value="Bakery &amp; cakes">Bakery &amp; cakes</option><option value="Snacks &amp; treats">Snacks &amp; treats</option><option value="Fish &amp; seafood">Fish &amp; seafood</option><option value="Fashion &amp; clothing">Fashion &amp; clothing</option><option value="Beauty &amp; cosmetics">Beauty &amp; cosmetics</option><option value="Electronics">Electronics</option><option value="Top-ups &amp; gift cards">Top-ups &amp; gift cards</option><option value="Toys &amp; games">Toys &amp; games</option><option value="Baby &amp; kids">Baby &amp; kids</option><option value="Books &amp; stationery">Books &amp; stationery</option><option value="Home &amp; living">Home &amp; living</option><option value="Crafts &amp; handmade">Crafts &amp; handmade</option><option value="Flowers &amp; gifts">Flowers &amp; gifts</option><option value="Motorbike &amp; auto parts">Motorbike &amp; auto parts</option><option value="Salons &amp; spas">Salons &amp; spas</option><option value="Trips &amp; activities">Trips &amp; activities</option><option value="Sports &amp; classes">Sports &amp; classes</option><option value="Other">Other</option>
     </select>
     <button id="btn-add-shop" class="admin-btn admin-btn-primary">+ Add New Shop</button>
-    <button id="btn-seed-shops" class="admin-btn admin-btn-outline" title="Import default 423 shops into Supabase if empty">📥 Import 423 Shops</button>
+    <button id="btn-delete-all-shops" class="admin-btn admin-btn-danger" title="Delete all shops from Supabase">🗑️ Delete All Shops</button>
   </div>
 
   <div class="admin-table-wrap">
@@ -704,51 +704,26 @@
     }
   }
 
-  // 3. One-Click Seeding of default 423 shops
-  document.getElementById('btn-seed-shops').addEventListener('click', async () => {
-    if (allShops.length > 0) {
-      if (!confirm('Your database already has ' + allShops.length + ' shops. Do you still want to import initial shops?')) return;
+  // 3. Bulk Delete All Shops
+  document.getElementById('btn-delete-all-shops').addEventListener('click', async () => {
+    if (!allShops.length) {
+      showToast('There are no shops to delete.', false);
+      return;
     }
-    const btn = document.getElementById('btn-seed-shops');
+    if (!confirm('Are you sure you want to permanently delete ALL ' + allShops.length + ' shops from your database?')) return;
+    const btn = document.getElementById('btn-delete-all-shops');
     btn.disabled = true;
-    btn.textContent = 'Importing...';
+    btn.textContent = 'Deleting...';
     try {
-      const res = await fetch('/assets/shops.json');
-      if (!res.ok) throw new Error('Could not read shops.json');
-      const seedList = await res.json();
-      
-      const cleanList = seedList.map(s => ({
-        name: s.name,
-        slug: s.slug,
-        type: s.type || 'grocery',
-        category: s.category,
-        description: s.description,
-        logo_url: s.logo_url,
-        island: s.island || 'Malé',
-        whatsapp_number: s.whatsapp_number,
-        viber_number: s.viber_number,
-        delivery_fee: s.delivery_fee || 0,
-        min_order: s.min_order || 0,
-        is_active: s.is_active !== false,
-        show_verified_badge: !!s.show_verified_badge,
-        directory_cards: s.directory_cards || {}
-      }));
-
-      // Batch insert in chunks of 50
-      for (let i = 0; i < cleanList.length; i += 50) {
-        const chunk = cleanList.slice(i, i + 50);
-        btn.textContent = 'Importing ' + Math.min(i + 50, cleanList.length) + '/' + cleanList.length + '...';
-        const { error } = await supabase.from('shops').insert(chunk);
-        if (error) throw error;
-      }
-
-      showToast('Successfully imported ' + cleanList.length + ' shops into Supabase!', false);
+      const { error } = await supabase.from('shops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      if (error) throw error;
+      showToast('All shops deleted!', false);
       await loadShops();
     } catch (err) {
-      showToast('Import error: ' + err.message, true);
+      showToast('Delete error: ' + err.message, true);
     } finally {
       btn.disabled = false;
-      btn.textContent = '📥 Import 423 Shops';
+      btn.textContent = '🗑️ Delete All Shops';
     }
   });
 
