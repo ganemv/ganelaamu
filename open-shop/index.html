@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open my shop · Ganelaamu</title>
+<meta name="description" content="Verify your phone and add your shop details.">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (function () {
+    if (location.pathname.replace(/\/$/, '') === '/login') return;
+    var client = window.supabase && window.supabase.createClient(
+      'https://okapvupozbtrbaeqgqof.supabase.co',
+      'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
+    );
+    if (!client) return;
+    client.auth.getSession().then(function (result) {
+      if (!result.data || !result.data.session) window.location.replace('/login');
+    });
+  })();
+</script>
+</head>
+<body class="onboard-page">
+<main class="onboard-shell">
+  <header class="onboard-header">
+    <h1>Open my shop</h1>
+    <p>First verify your mobile number, then add your shop details.</p>
+  </header>
+
+  <section class="onboard-step" id="phone-step" aria-labelledby="phone-step-title">
+    <h2 id="phone-step-title" tabindex="-1">1. Verify phone</h2>
+    <form id="shop-phone-form" method="post">
+      <div class="field">
+        <label for="shop-phone">Mobile number *</label>
+        <p class="field-hint" id="shop-phone-hint">We use +960 for Maldives numbers.</p>
+        <input id="shop-phone" type="tel" name="phone" placeholder="+960 9XX XXX" autocomplete="tel" inputmode="tel" enterkeyhint="next" aria-describedby="shop-phone-hint" required>
+      </div>
+      <button type="submit" class="btn-primary btn-full" id="send-code-btn">Send code</button>
+    </form>
+    <form id="shop-code-form" method="post" class="is-hidden">
+      <h2 id="shop-code-title" tabindex="-1">Enter your code</h2>
+      <p class="field-hint" id="shop-code-hint">Enter the 6-digit code texted to your phone.</p>
+      <div class="field">
+        <label for="shop-code">Verification code *</label>
+        <input id="shop-code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" aria-describedby="shop-code-hint" required>
+      </div>
+      <button type="submit" class="btn-primary btn-full" id="verify-code-btn">Verify phone</button>
+      <button type="button" class="btn-secondary btn-full" id="edit-shop-phone">Use a different number</button>
+    </form>
+  </section>
+
+  <section class="onboard-step is-hidden" id="shop-details-step" aria-labelledby="shop-details-title">
+    <h2 id="shop-details-title" tabindex="-1">2. Shop details</h2>
+    <form id="shop-details-form" method="post">
+      <div class="field">
+        <label for="shop-name">Shop name *</label>
+        <input id="shop-name" type="text" name="name" autocomplete="organization" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="shop-image">Shop profile image</label>
+        <p class="field-hint" id="shop-image-hint">JPG or PNG, up to 2 MB.</p>
+        <input id="shop-image" type="file" name="image" accept="image/*" aria-describedby="shop-image-hint">
+        <img id="shop-image-preview" alt="Shop image preview" hidden>
+      </div>
+      <div class="field">
+        <label for="shop-contact">Shop contact *</label>
+        <p class="field-hint" id="shop-contact-hint">WhatsApp or Viber number buyers can reach.</p>
+        <input id="shop-contact" type="tel" name="contact" autocomplete="tel" inputmode="tel" aria-describedby="shop-contact-hint" required>
+      </div>
+      <fieldset class="shop-type-field">
+        <legend>Shop type *</legend>
+        <div class="radio-grid">
+          <label><input type="radio" name="shopType" value="Grocery shop" required> Grocery shop</label>
+          <label><input type="radio" name="shopType" value="Cafe"> Cafe</label>
+          <label><input type="radio" name="shopType" value="Rentals"> Rentals</label>
+          <label><input type="radio" name="shopType" value="Local goods"> Local goods</label>
+          <label><input type="radio" name="shopType" value="Food order"> Food order</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="shop-island">Island *</label>
+        <p class="field-hint" id="shop-island-hint">Islands in Laamu Atoll only.</p>
+        <select id="shop-island" name="island" aria-describedby="shop-island-hint" required>
+          <option value="">Choose an island</option>
+          <option value="GA. Dhaandhoo">GA. Dhaandhoo</option><option value="GA. Dhevvadhoo">GA. Dhevvadhoo</option><option value="GA. Dhiyadhoo">GA. Dhiyadhoo</option><option value="GA. Gemanafushi">GA. Gemanafushi</option><option value="GA. Kanduhulhudhoo">GA. Kanduhulhudhoo</option><option value="GA. Kolamaafushi">GA. Kolamaafushi</option><option value="GA. Kondey">GA. Kondey</option><option value="GA. Maamendhoo">GA. Maamendhoo</option><option value="GA. Nilandhoo">GA. Nilandhoo</option><option value="GA. Vilingili">GA. Vilingili</option><option value="GDh. Fares-Maathodaa">GDh. Fares-Maathodaa</option><option value="GDh. Fiyoari">GDh. Fiyoari</option><option value="GDh. Gaddhoo">GDh. Gaddhoo</option><option value="GDh. Hoandeddhoo">GDh. Hoandeddhoo</option><option value="GDh. Madaveli">GDh. Madaveli</option><option value="GDh. Nadellaa">GDh. Nadellaa</option><option value="GDh. Rathafandhoo">GDh. Rathafandhoo</option><option value="GDh. Thinadhoo">GDh. Thinadhoo</option><option value="GDh. Vaadhoo">GDh. Vaadhoo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shop-description">Description</label>
+        <textarea id="shop-description" name="description" rows="3" maxlength="400"></textarea>
+      </div>
+      <button type="submit" class="btn-primary btn-full" id="save-shop-btn">Save shop</button>
+    </form>
+  </section>
+
+  <p id="onboard-status" role="status" aria-live="polite" class="onboard-status"></p>
+  <p class="onboard-back"><a href="/">← Back to Home</a></p>
+</main>
+<script>
+  (function () {
+    var supabase = window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    var phoneValue = '';
+    var imageData = '';
+    var status = document.getElementById('onboard-status');
+
+    function normalizePhone(value) {
+      var digits = String(value || '').replace(/[^\d]/g, '');
+      if (digits.indexOf('960') === 0) return '+' + digits;
+      if (digits.charAt(0) === '0') return '+960' + digits.slice(1);
+      return '+960' + digits;
+    }
+    function announce(message, isError) {
+      status.textContent = message;
+      status.classList.toggle('is-error', Boolean(isError));
+    }
+    function showStep(id) {
+      ['phone-step', 'shop-details-step'].forEach(function (name) {
+        document.getElementById(name).classList.toggle('is-hidden', name !== id && name !== 'phone-step');
+      });
+      document.getElementById('shop-phone-form').classList.toggle('is-hidden', id === 'shop-details-step');
+      document.getElementById('shop-code-form').classList.toggle('is-hidden', id !== 'code');
+      if (id === 'shop-details-step') {
+        document.getElementById('shop-details-title').focus();
+        document.getElementById('shop-contact').value = phoneValue;
+      }
+    }
+
+    document.getElementById('shop-phone-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      phoneValue = normalizePhone(document.getElementById('shop-phone').value);
+      var button = document.getElementById('send-code-btn');
+      button.disabled = true;
+      button.textContent = 'Sending...';
+      try {
+        var result = await supabase.auth.updateUser({ phone: phoneValue });
+        if (result.error) throw result.error;
+        showStep('code');
+        announce('Code sent to ' + phoneValue, false);
+        document.getElementById('shop-code').focus();
+      } catch (error) {
+        announce(error.message || 'Could not send code', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send code';
+      }
+    });
+
+    document.getElementById('shop-code-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var token = document.getElementById('shop-code').value.trim();
+      var button = document.getElementById('verify-code-btn');
+      button.disabled = true;
+      try {
+        var result = await supabase.auth.verifyOtp({ phone: phoneValue, token: token, type: 'sms' });
+        if (result.error) throw result.error;
+        showStep('shop-details-step');
+        announce('Phone verified. Add your shop details.', false);
+      } catch (error) {
+        announce(error.message || 'Verification failed', true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('edit-shop-phone').addEventListener('click', function () {
+      showStep('phone-step');
+      document.getElementById('shop-phone').focus();
+    });
+
+    document.getElementById('shop-image').addEventListener('change', function (event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        announce('Image must be 2 MB or smaller.', true);
+        event.target.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        imageData = String(reader.result);
+        var preview = document.getElementById('shop-image-preview');
+        preview.src = imageData;
+        preview.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('shop-details-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      var name = document.getElementById('shop-name').value.trim();
+      var contact = document.getElementById('shop-contact').value.trim();
+      var type = form.querySelector('input[name="shopType"]:checked').value;
+      var island = document.getElementById('shop-island').value;
+      var description = document.getElementById('shop-description').value.trim();
+      var map = {
+        'Grocery shop': { category: 'Groceries', type: 'grocery' },
+        'Cafe': { category: 'Restaurant & café', type: 'restaurant' },
+        'Rentals': { category: 'Other', type: 'grocery' },
+        'Local goods': { category: 'Other', type: 'grocery' },
+        'Food order': { category: 'Home food', type: 'restaurant' }
+      };
+      var mapped = map[type];
+      var record = {
+        name: name,
+        slug: 'shop-' + Date.now(),
+        category: mapped.category,
+        type: mapped.type,
+        shopTypeLabel: type,
+        island: island,
+        whatsapp_number: contact,
+        description: description,
+        logo_url: imageData || null,
+        is_active: true,
+        accepting_orders: true,
+        delivery_scope: 'island',
+        delivery_fee: 0
+      };
+      var button = document.getElementById('save-shop-btn');
+      button.disabled = true;
+      button.textContent = 'Saving...';
+      try {
+        var result = await supabase.from('shops').insert(record).select().single();
+        if (result.error) throw result.error;
+        announce('Shop saved. It will appear in admin.', false);
+        form.reset();
+        var preview = document.getElementById('shop-image-preview');
+        preview.hidden = true;
+        imageData = '';
+      } catch (error) {
+        try {
+          localStorage.setItem('ganelaamu-shop-profile-v1', JSON.stringify(record));
+          announce('Saved on this device. Admin sync failed: ' + (error.message || 'unknown error'), true);
+        } catch (storageError) {
+          announce('Could not save shop: ' + (error.message || 'unknown error'), true);
+        }
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Save shop';
+      }
+    });
+  })();
+</script>
+</body>
+</html>
