@@ -7,11 +7,20 @@
   /* ---------------------------------------------------------------- theme */
 
   try {
-    var savedTheme = localStorage.getItem('eveyla-theme');
+    var savedTheme = localStorage.getItem('ganelaamu-theme');
     if (savedTheme === 'dark') root.setAttribute('data-theme', 'dark');
   } catch (error) {
     /* storage can be blocked */
   }
+
+  var syncThemeButtons = function () {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    doc.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  };
+  syncThemeButtons();
 
   doc.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
     button.addEventListener('click', function () {
@@ -19,12 +28,124 @@
       if (dark) root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', 'dark');
       try {
-        localStorage.setItem('eveyla-theme', dark ? 'light' : 'dark');
+        localStorage.setItem('ganelaamu-theme', dark ? 'light' : 'dark');
       } catch (error) {
         /* ignore */
       }
-      button.setAttribute('aria-label', dark ? 'Switch to dark theme' : 'Switch to light theme');
+      syncThemeButtons();
     });
+  });
+
+  /* ---------------------------------------------------------------- settings menu */
+
+  var settingsMenu = doc.getElementById('settings-menu');
+  var settingsButton = doc.querySelector('.top-settings-btn');
+  if (settingsMenu && settingsButton && !('popover' in HTMLElement.prototype)) {
+    settingsMenu.hidden = true;
+    settingsButton.addEventListener('click', function () {
+      settingsMenu.hidden = !settingsMenu.hidden;
+    });
+    doc.addEventListener('click', function (event) {
+      if (!settingsMenu.hidden && !settingsMenu.contains(event.target) && !settingsButton.contains(event.target)) {
+        settingsMenu.hidden = true;
+      }
+    });
+    doc.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') settingsMenu.hidden = true;
+    });
+  }
+  if (settingsMenu) {
+    settingsMenu.querySelectorAll('[data-island]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (typeof settingsMenu.hidePopover === 'function' && settingsMenu.matches(':popover-open')) {
+          settingsMenu.hidePopover();
+        }
+        settingsMenu.hidden = true;
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- stories */
+
+  var storyDataEl = doc.getElementById('ganelaamu-stories');
+  var storyList = [];
+  try {
+    storyList = JSON.parse(storyDataEl ? storyDataEl.textContent || '[]' : '[]');
+  } catch (error) {
+    storyList = [];
+  }
+  var storyInitials = function (name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (part) { return part[0] || ''; }).join('').toUpperCase() || '?';
+  };
+  var storyViewer = doc.getElementById('story-viewer');
+  var storyIndex = -1;
+  var storyTimer = null;
+
+  function renderStory() {
+    if (!storyViewer || storyIndex < 0) return;
+    var story = storyList[storyIndex];
+    if (!story) return;
+    var image = storyViewer.querySelector('[data-story-image]');
+    if (story.image) {
+      image.src = story.image;
+      image.alt = story.caption;
+      image.classList.remove('is-hidden');
+    } else {
+      image.removeAttribute('src');
+      image.classList.add('is-hidden');
+    }
+    storyViewer.querySelector('[data-story-avatar]').innerHTML = story.avatar
+      ? '<img src="' + escapeAttr(story.avatar) + '" alt="">'
+      : escapeHtml(storyInitials(story.name));
+    storyViewer.querySelector('[data-story-name]').textContent = story.name;
+    storyViewer.querySelector('[data-story-caption]').textContent = story.caption + (story.island ? ' · ' + story.island : '');
+    storyViewer.querySelector('[data-story-progress]').innerHTML = storyList
+      .map(function (_, index) { return '<i' + (index === storyIndex ? ' class="is-active"' : '') + '></i>'; })
+      .join('');
+  }
+
+  function scheduleStory() {
+    if (storyTimer) window.clearTimeout(storyTimer);
+    storyTimer = window.setTimeout(nextStory, 6000);
+  }
+
+  function openStory(id) {
+    if (!storyViewer || !storyList.length) return;
+    var found = storyList.findIndex(function (story) { return story.id === id; });
+    storyIndex = found < 0 ? 0 : found;
+    storyViewer.classList.remove('is-hidden');
+    renderStory();
+    scheduleStory();
+  }
+
+  function closeStory() {
+    if (!storyViewer) return;
+    storyViewer.classList.add('is-hidden');
+    if (storyTimer) window.clearTimeout(storyTimer);
+    storyIndex = -1;
+  }
+
+  function nextStory() {
+    if (!storyList.length) return;
+    storyIndex = (storyIndex + 1) % storyList.length;
+    renderStory();
+    scheduleStory();
+  }
+
+  doc.addEventListener('click', function (event) {
+    var trigger = event.target.closest('[data-story]');
+    if (trigger) {
+      openStory(trigger.getAttribute('data-story'));
+      return;
+    }
+    if (event.target.closest('[data-story-next]')) {
+      nextStory();
+      return;
+    }
+    if (event.target.closest('[data-story-close]')) closeStory();
+  });
+  doc.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && storyViewer && !storyViewer.classList.contains('is-hidden')) closeStory();
   });
 
   /* ---------------------------------------------------------------- search hint */
@@ -53,6 +174,23 @@
     };
     syncTopbar();
     window.addEventListener('scroll', syncTopbar, { passive: true });
+  }
+
+  /* Hide the bottom bar on downward scroll; the scroll-state query handles this where it applies. */
+  var bottomNav = doc.querySelector('.mobile-bottom-nav');
+  if (bottomNav) {
+    var lastNavY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      if (bottomNav.contains(doc.activeElement)) {
+        bottomNav.classList.remove('is-scroll-hidden');
+        lastNavY = window.scrollY;
+        return;
+      }
+      var y = Math.max(0, Math.min(window.scrollY, doc.documentElement.scrollHeight - window.innerHeight));
+      if (y === lastNavY) return;
+      bottomNav.classList.toggle('is-scroll-hidden', y > lastNavY && y > bottomNav.offsetHeight);
+      lastNavY = y;
+    }, { passive: true });
   }
 
   /* ---------------------------------------------------------------- menus */
@@ -267,7 +405,7 @@
       ['open', 'Open right now', 'Closed shops drop to the bottom'],
       ['items', 'Most items', 'Bigger catalogues first'],
       ['rated', 'Top rated', 'Only some shops carry a rating so far'],
-      ['newest', 'Newest on Eveyla', ''],
+      ['newest', 'Newest on Ganelaamu', ''],
       ['name', 'Name A to Z', '']
     ];
     var selected = current;
@@ -462,9 +600,9 @@
       '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="island-sheet-title">' +
       '<div class="sheet-head"><h2 id="island-sheet-title">Where are you?</h2>' +
       '<button type="button" class="sheet-close" data-sheet-close aria-label="Close">×</button></div>' +
-      '<p class="sheet-note">Shops on your island, plus everyone who delivers to it.</p>' +
+      '<p class="sheet-note">Choose an island in Laamu Atoll.</p>' +
       '<div class="sheet-body island-list">' +
-      '<button type="button" class="island-option" data-island-option="">All of the Maldives</button>' +
+      '<button type="button" class="island-option" data-island-option="">All Laamu Atoll</button>' +
       islands
         .map(function (island) {
           return (
@@ -490,14 +628,9 @@
     backdrop.querySelector('[data-sheet-close]').addEventListener('click', close);
     backdrop.querySelectorAll('[data-island-option]').forEach(function (option) {
       option.addEventListener('click', function () {
-        var name = option.getAttribute('data-island-option') || 'Maldives';
+        var name = option.getAttribute('data-island-option') || 'Laamu Atoll';
         doc.querySelectorAll('[data-island-name]').forEach(function (label) {
           label.textContent = name;
-        });
-        doc.querySelectorAll('[data-island-sub]').forEach(function (label) {
-          label.textContent = name === 'Maldives'
-            ? 'Tap to choose your island'
-            : 'Shops here, plus everyone who delivers here';
         });
         close();
       });
@@ -513,13 +646,13 @@
   /* ---------------------------------------------------------------- social app */
 
   var feedList = doc.getElementById('social-feed-list');
-  var feedSeedEl = doc.getElementById('eveyla-feed-seed');
-  var storeProfilesEl = doc.getElementById('eveyla-store-profiles');
+  var feedSeedEl = doc.getElementById('ganelaamu-feed-seed');
+  var storeProfilesEl = doc.getElementById('ganelaamu-store-profiles');
 
   if (feedList && feedSeedEl) {
-    var POSTS_STORAGE_KEY = 'eveyla-social-posts-v1';
-    var PROFILE_STORAGE_KEY = 'eveyla-seller-defaults-v1';
-    var activeTab = 'feed';
+    var POSTS_STORAGE_KEY = 'ganelaamu-social-posts-v1';
+    var PROFILE_STORAGE_KEY = 'ganelaamu-seller-defaults-v1';
+    var activeTab = 'home';
     var activeFeedCat = 'all';
     var uploadedImageDataUrl = '';
 
@@ -620,7 +753,6 @@
           '<div class="feed-empty">' +
           '<h3>No active posts in this category</h3>' +
           '<p>Be the first to post an item for sale here!</p>' +
-          '<button type="button" class="btn-primary" data-open-composer>+ Post Item</button>' +
           '</div>';
         return;
       }
@@ -692,7 +824,6 @@
           '<div class="feed-empty">' +
           '<h3>No stores yet</h3>' +
           '<p>Post an item for sale and your store profile will appear here.</p>' +
-          '<button type="button" class="btn-primary" data-open-composer>+ Post Item</button>' +
           '</div>';
         return;
       }
@@ -722,6 +853,8 @@
         var on = btn.getAttribute('data-app-tab') === tabName;
         btn.classList.toggle('is-active', on);
         if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
       doc.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
         panel.classList.toggle('is-hidden', panel.getAttribute('data-tab-panel') !== tabName);
@@ -791,7 +924,7 @@
         chip.classList.toggle('is-selected', on);
         chip.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      if (activeTab !== 'feed') switchAppTab('feed');
+      if (activeTab !== 'home') switchAppTab('home');
       renderFeed();
     }
 
@@ -858,7 +991,7 @@
       doc.getElementById('detail-caption').textContent = post.caption;
 
       var cleanWa = String(post.whatsapp || '').replace(/[^\d]/g, '');
-      var orderMsg = encodeURIComponent('Hi ' + post.storeName + '! I saw your post on Eveyla for "' + (post.itemName || post.caption.slice(0, 40)) + '"' + (Number(post.price) > 0 ? ' (MVR ' + post.price + ')' : '') + ' and would like to buy it.');
+      var orderMsg = encodeURIComponent('Hi ' + post.storeName + '! I saw your post on Ganelaamu for "' + (post.itemName || post.caption.slice(0, 40)) + '"' + (Number(post.price) > 0 ? ' (MVR ' + post.price + ')' : '') + ' and would like to buy it.');
       var actionsHtml = '';
       if (cleanWa) {
         actionsHtml += '<a class="btn-primary detail-action-btn" href="https://wa.me/' + cleanWa + '?text=' + orderMsg + '" target="_blank" rel="noopener">Buy on WhatsApp</a>';
@@ -887,7 +1020,7 @@
         island: 'Malé',
         verified: false,
         deliveryMeta: 'Direct order',
-        description: 'Community seller on Eveyla.',
+        description: 'Community seller on Ganelaamu.',
         whatsapp: '',
         viber: ''
       };

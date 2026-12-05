@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eveyla · Live local shop feed</title>
-<meta name="description" content="Scroll the latest timebound items posted by local shops across the Maldives, or browse all stores.">
+<title>Local shop feed</title>
+<meta name="description" content="Scroll the latest timebound items posted by local shops in Laamu Atoll, or browse all stores.">
 <meta name="theme-color" content="#f6f7f4">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" sizes="any">
@@ -15,60 +15,47 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body class="home-page social-app">
-<div class="topbar" data-topbar>
-  <button type="button" class="topbar-island" data-island><span data-island-name>Maldives</span> <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
-  <button type="button" class="topbar-search" data-search><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg><span>Search items and shops</span></button>
-</div>
 <main class="page">
-  <header class="home-header social-header">
-    <div class="home-head-inner">
-      <div class="head-bar">
-        <a class="brand" href="/" aria-label="Eveyla home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">
-<path fill="#FFFFFF" d="M10 62 L10 38 Q10 24 24 24 L30 24 Q34 24 34 28 L34 62 A12 12 0 0 1 10 62 Z"/>
-<path fill="#F4843C" d="M38 62 L38 28 Q38 24 42 24 L58 24 Q62 24 62 28 L62 62 A12 12 0 0 1 38 62 Z"/>
-<path fill="#FFFFFF" d="M66 62 L66 28 Q66 24 70 24 L76 24 Q90 24 90 38 L90 62 A12 12 0 0 1 66 62 Z"/>
-</svg><span class="brand-name">Eveyla</span></a>
-        <div class="head-actions">
-          <button type="button" class="post-cta-btn" data-open-composer>+ Post</button>
-          <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch theme"><svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg></button>
-          <a class="my-shop-btn" href="/login"><svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"></path><path d="M4 9.5V20h16V9.5"></path><path d="M9 20v-5h6v5"></path></svg><span>My shop</span></a>
-        </div>
-      </div>
-      <div class="hero social-hero">
-        <button type="button" class="hero-loc" data-island>
-          <span class="hero-eyebrow">Delivering to</span>
-          <span class="hero-title"><span data-island-name>Maldives</span> <svg class="hero-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
-          <span class="hero-sub" data-island-sub>Tap to choose your island</span>
-        </button>
-        <div class="hero-search"><button type="button" class="search-btn search-lg" data-search aria-label="Search items and shops"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg><span data-search-label>Search iphone</span></button></div>
-      </div>
-    </div>
-  </header>
-
-  <nav class="app-tabs-bar" aria-label="Primary sections">
-    <div class="app-tabs-inner">
-      <button type="button" class="app-tab is-active" data-app-tab="feed" aria-selected="true">
-        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 9h18M9 21V9"></path></svg>
-        <span>Feed</span>
-      </button>
-      <button type="button" class="app-tab" data-app-tab="stores" aria-selected="false">
-        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"></path><path d="M4 9.5V20h16V9.5"></path><path d="M9 20v-5h6v5"></path></svg>
-        <span>Stores</span>
-      </button>
-    </div>
-  </nav>
-
-  <div class="mobile-search-wrap"><button type="button" class="search-btn search-mobile" data-search aria-label="Search items and shops"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg><span data-search-label>Search iphone</span></button></div>
+  <div class="top-actions-bar">
+    <button type="button" class="top-icon-btn top-post-btn" data-open-composer aria-label="Post an item" title="Post an item">+</button>
+    <button type="button" class="location-select" data-island aria-label="Choose an island in Laamu Atoll">
+      <span data-island-name>Laamu Atoll</span><svg class="hero-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+    <button type="button" class="top-icon-btn top-settings-btn" popovertarget="settings-menu" aria-controls="settings-menu" aria-label="Settings" title="Settings"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10.13 3.04V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.04Z"></path></svg></button>
+  </div>
 
   <!-- TAB 1: SOCIAL MEDIA SCROLLING FEED -->
-  <div class="tab-panel" data-tab-panel="feed">
+  <div class="tab-panel" data-tab-panel="home">
     <div class="feed-shell">
-      <div class="composer-trigger-card" data-open-composer role="button" tabindex="0" aria-label="Create a new sale post">
-        <div class="composer-avatar">+</div>
-        <div class="composer-trigger-text">Post an item for sale (photo, caption &amp; category)...</div>
-        <span class="composer-trigger-pill">Timebound</span>
-      </div>
-
+      <section class="stories-section" aria-roledescription="carousel" aria-label="Stories from premium sellers">
+        <div class="stories-scroll" tabindex="0" role="group" aria-label="Premium seller stories">
+          <button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="1 of 8: pinmaldives | xtarmv" data-story="pinmaldives">
+            <span class="story-ring"><span class="story-avatar">P|</span></span>
+            <span class="story-name">pinmaldives | xtarmv</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="2 of 8: Ekifoh" data-story="ekifoh">
+            <span class="story-ring"><span class="story-avatar">E</span></span>
+            <span class="story-name">Ekifoh</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="3 of 8: Best Farmers" data-story="best-farmers">
+            <span class="story-ring"><span class="story-avatar">BF</span></span>
+            <span class="story-name">Best Farmers</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="4 of 8: Salt &amp; Surge" data-story="saltandsurge">
+            <span class="story-ring"><span class="story-avatar">S&amp;</span></span>
+            <span class="story-name">Salt &amp; Surge</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="5 of 8: ZOILYA ONLINE NEST" data-story="zoilya">
+            <span class="story-ring"><span class="story-avatar">ZO</span></span>
+            <span class="story-name">ZOILYA ONLINE NEST</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="6 of 8: Snack Attackmv" data-story="snack-attackmv">
+            <span class="story-ring"><span class="story-avatar">SA</span></span>
+            <span class="story-name">Snack Attackmv</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="7 of 8: SKY PRINT" data-story="skyprint">
+            <span class="story-ring"><span class="story-avatar">SP</span></span>
+            <span class="story-name">SKY PRINT</span>
+          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="8 of 8: Bellora Beauty" data-story="bellora-beauty">
+            <span class="story-ring"><span class="story-avatar">BB</span></span>
+            <span class="story-name">Bellora Beauty</span>
+          </button>
+        </div>
+      </section>
       <div class="chip-row feed-cats" role="tablist" aria-label="Filter feed by category">
         <button type="button" class="chip feed-cat-chip is-selected" data-feed-cat="all" aria-pressed="true">All posts</button>
         <button type="button" class="chip feed-cat-chip" data-feed-cat="grocery" aria-pressed="false">Groceries</button><button type="button" class="chip feed-cat-chip" data-feed-cat="homefood" aria-pressed="false">Home food</button><button type="button" class="chip feed-cat-chip" data-feed-cat="rest" aria-pressed="false">Restaurant &amp; café</button><button type="button" class="chip feed-cat-chip" data-feed-cat="bakery" aria-pressed="false">Bakery &amp; cakes</button><button type="button" class="chip feed-cat-chip" data-feed-cat="snack" aria-pressed="false">Snacks &amp; treats</button><button type="button" class="chip feed-cat-chip" data-feed-cat="fish" aria-pressed="false">Fish &amp; seafood</button><button type="button" class="chip feed-cat-chip" data-feed-cat="fashion" aria-pressed="false">Fashion &amp; clothing</button><button type="button" class="chip feed-cat-chip" data-feed-cat="beauty" aria-pressed="false">Beauty &amp; cosmetics</button><button type="button" class="chip feed-cat-chip" data-feed-cat="elec" aria-pressed="false">Electronics</button><button type="button" class="chip feed-cat-chip" data-feed-cat="topup" aria-pressed="false">Top-ups &amp; gift cards</button><button type="button" class="chip feed-cat-chip" data-feed-cat="toys" aria-pressed="false">Toys &amp; games</button><button type="button" class="chip feed-cat-chip" data-feed-cat="baby" aria-pressed="false">Baby &amp; kids</button>
@@ -81,6 +68,7 @@
   <!-- TAB 2: ALL STORES WITH CATEGORIES AT THE TOP -->
   <div class="tab-panel is-hidden" data-tab-panel="stores">
     <div class="home-body">
+      <div class="store-search-wrap"><button type="button" class="search-btn search-mobile store-search" data-search aria-label="Search items and shops"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg><span data-search-label>Search shops</span></button></div>
       <section class="browse-section" aria-labelledby="browse-heading">
         <div class="eyebrow-row"><span class="eyebrow" id="browse-heading">Categories</span><span class="rule" aria-hidden="true"></span></div>
         <div class="browse-scroll"><div class="browse-grid"><a class="cat-tile-link" href="/c/grocery"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M4 10h16l-1.5 8.3A2 2 0 0 1 16.5 20h-9a2 2 0 0 1-2-1.7L4 10zM8.5 10l2.5-5.5M15.5 10L13 4.5"></path></g><g stroke="var(--cat-accent)"><path d="M9 13.5v3M12 13.5v3M15 13.5v3"></path></g></svg></span><span class="cat-tile-label">Groceries</span></a><a class="cat-tile-link" href="/c/homefood"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M4 11h16v2.5a5.5 5.5 0 0 1-5.5 5.5h-5A5.5 5.5 0 0 1 4 13.5V11zM2.5 11H4M20 11h1.5M9 8.5h6"></path></g><g stroke="var(--cat-accent)"><path d="M10 2.8c-.9 1 .9 2 0 3M14 2.8c-.9 1 .9 2 0 3"></path></g></svg></span><span class="cat-tile-label">Home food</span></a><a class="cat-tile-link" href="/c/rest"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M6.5 3v6.5a2 2 0 0 0 4 0V3M8.5 3v18"></path></g><g stroke="var(--cat-accent)"><path d="M17 21V3c-2 1-3.5 3.5-3.5 7V13H17"></path></g></svg></span><span class="cat-tile-label">Restaurant &amp; café</span></a><a class="cat-tile-link" href="/c/bakery"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M3.5 20.5h17M5 20.5V14a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6.5M5 16c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 12V9.5"></path></g><g stroke="var(--cat-accent)"><path fill="var(--cat-accent)" stroke="none" d="M12 4.5c-1 1.1-1.3 2.3-.8 3 .3.4 1.3.4 1.6 0 .5-.7.2-1.9-.8-3z"></path></g></svg></span><span class="cat-tile-label">Bakery &amp; cakes</span></a><a class="cat-tile-link" href="/c/snack"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M7.5 11.5 12 21l4.5-9.5"></path></g><g stroke="var(--cat-accent)"><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0z"></path></g></svg></span><span class="cat-tile-label">Snacks &amp; treats</span></a><a class="cat-tile-link" href="/c/fish"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M16.5 12c-2 3.2-4.5 5-7.5 5S4 15.2 2.5 12C4 8.8 6 7 9 7s5.5 1.8 7.5 5z"></path><circle cx="6.8" cy="11" r="1" fill="var(--cat-ink)" stroke="none"></circle></g><g stroke="var(--cat-accent)"><path d="M16.5 12 21 8.5v7z"></path></g></svg></span><span class="cat-tile-label">Fish &amp; seafood</span></a><a class="cat-tile-link" href="/c/fashion"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M8.5 4 4 6.5l1.8 4 2.2-1V20h8V9.5l2.2 1 1.8-4L15.5 4c-.6 1.5-1.9 2.5-3.5 2.5S9.1 5.5 8.5 4z"></path></g><g stroke="var(--cat-accent)"><path d="M13.2 12.5h1.6"></path></g></svg></span><span class="cat-tile-label">Fashion &amp; clothing</span></a><a class="cat-tile-link" href="/c/beauty"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><rect x="8" y="13" width="8" height="8.5" rx="1.5"></rect><path d="M9 13v-3h6v3"></path></g><g stroke="var(--cat-accent)"><path d="M10.2 10V5.8l3.6-2.3V10"></path></g></svg></span><span class="cat-tile-label">Beauty &amp; cosmetics</span></a><a class="cat-tile-link" href="/c/elec"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></g><g stroke="var(--cat-accent)"><path d="M12.8 6.5 10.5 10.7h3l-2.3 4.3"></path></g></svg></span><span class="cat-tile-label">Electronics</span></a><a class="cat-tile-link" href="/c/topup"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect><path d="M2.5 10h19"></path></g><g stroke="var(--cat-accent)"><path d="M6.5 14.5h4"></path></g></svg></span><span class="cat-tile-label">Top-ups &amp; gift cards</span></a><a class="cat-tile-link" href="/c/toys"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M7 7.5h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.3 1.9L14.5 15h-5l-1.2 1.4A3 3 0 0 1 3 14.5v-3a4 4 0 0 1 4-4z"></path><circle cx="15.8" cy="10.6" r="1" fill="var(--cat-ink)" stroke="none"></circle><circle cx="17.6" cy="12.6" r="1" fill="var(--cat-ink)" stroke="none"></circle></g><g stroke="var(--cat-accent)"><path d="M7.5 10v3M6 11.5h3"></path></g></svg></span><span class="cat-tile-label">Toys &amp; games</span></a><a class="cat-tile-link" href="/c/baby"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M8.5 10.5h7V19a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-8.5zM7.5 10.5h9M9.5 10.5V8h5v2.5M11 14.5h2M11 17.5h2"></path></g><g stroke="var(--cat-accent)"><path d="M10.5 8c0-2.3.6-4.5 1.5-4.5s1.5 2.2 1.5 4.5"></path></g></svg></span><span class="cat-tile-label">Baby &amp; kids</span></a><a class="cat-tile-link" href="/c/books"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"></path></g><g stroke="var(--cat-accent)"><path d="M15 5.3V10l1.5-1.2L18 10V4.9"></path></g></svg></span><span class="cat-tile-label">Books &amp; stationery</span></a><a class="cat-tile-link" href="/c/living"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3v-5zM5.5 18v2M18.5 18v2"></path></g><g stroke="var(--cat-accent)"><path d="M9.5 10.5h5"></path></g></svg></span><span class="cat-tile-label">Home &amp; living</span></a><a class="cat-tile-link" href="/c/craft"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M8.3 15.3 17.5 3.5M15.7 15.3 6.5 3.5"></path></g><g stroke="var(--cat-accent)"><circle cx="6.5" cy="17.5" r="2.8"></circle><circle cx="17.5" cy="17.5" r="2.8"></circle></g></svg></span><span class="cat-tile-label">Crafts &amp; handmade</span></a><a class="cat-tile-link" href="/c/flower"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M12 21v-9M12 17.5c-1.8-2.3-4.2-3-6-2.5.5 2.1 3 3.5 6 2.5zM12 17.5c1.8-2.3 4.2-3 6-2.5-.5 2.1-3 3.5-6 2.5z"></path></g><g stroke="var(--cat-accent)"><path d="M12 12c-3 0-5-2-5-5.3V4l2.5 2L12 3.5 14.5 6 17 4v2.7C17 10 15 12 12 12z"></path></g></svg></span><span class="cat-tile-label">Flowers &amp; gifts</span></a><a class="cat-tile-link" href="/c/auto"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><circle cx="5.5" cy="17.5" r="2.5"></circle><circle cx="18.5" cy="17.5" r="2.5"></circle><path d="M8 17.5h6.5l2.5-8.5M14.5 5.5H17l1.5 9.5M3 12.5h6.5l1.5 5"></path></g><g stroke="var(--cat-accent)"><path d="M4 9.5h4.5"></path></g></svg></span><span class="cat-tile-label">Motorbike &amp; auto parts</span></a><a class="cat-tile-link" href="/c/salon"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M12 14.5V21M10 21h4M12 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z"></path></g><g stroke="var(--cat-accent)"><path d="M9.6 7.3c.6-.9 1.5-1.4 2.6-1.4"></path></g></svg></span><span class="cat-tile-label">Salons &amp; spas</span></a><a class="cat-tile-link" href="/c/trips"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><path d="M3.5 15.5h17l-2 3.7a1.5 1.5 0 0 1-1.3.8H6.8a1.5 1.5 0 0 1-1.3-.8l-2-3.7zM12 15.5V3.5"></path></g><g stroke="var(--cat-accent)"><path d="M12 5.5 17 13h-5"></path></g></svg></span><span class="cat-tile-label">Trips &amp; activities</span></a><a class="cat-tile-link" href="/c/sports"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><circle cx="12" cy="12" r="8.5"></circle></g><g stroke="var(--cat-accent)"><path d="M6.2 5.8c2.5 2.6 2.5 9.8 0 12.4M17.8 5.8c-2.5 2.6-2.5 9.8 0 12.4"></path></g></svg></span><span class="cat-tile-label">Sports &amp; classes</span></a><a class="cat-tile-link" href="/c/other"><span class="cat-tile" style="--cat-tile:#e8f0e8"><svg class="cat-glyph" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="var(--cat-ink)"><rect x="3.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="2"></rect></g><g stroke="var(--cat-accent)"><rect x="13.5" y="13.5" width="7" height="7" rx="2"></rect></g></svg></span><span class="cat-tile-label">Other</span></a></div></div>
@@ -97,35 +85,79 @@
       
       
       <section class="sell-card">
-        <span class="sell-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
-<path fill="#FFFFFF" d="M10 62 L10 38 Q10 24 24 24 L30 24 Q34 24 34 28 L34 62 A12 12 0 0 1 10 62 Z"/>
-<path fill="#F4843C" d="M38 62 L38 28 Q38 24 42 24 L58 24 Q62 24 62 28 L62 62 A12 12 0 0 1 38 62 Z"/>
-<path fill="#FFFFFF" d="M66 62 L66 28 Q66 24 70 24 L76 24 Q90 24 90 38 L90 62 A12 12 0 0 1 66 62 Z"/>
-</svg></span>
-        <span class="sell-copy"><span class="sell-title">Sell on Eveyla</span><span class="sell-sub">Post items directly to the live feed or manage your storefront.</span></span>
+        <span class="sell-copy"><span class="sell-title">Sell here</span><span class="sell-sub">Post items directly to the live feed or manage your storefront.</span></span>
         <a class="sell-btn" href="/login">Open my shop</a>
       </section>
     </div>
   </div>
 
-  <footer class="site-footer"><div class="footer-links"><a href="/privacy">Privacy</a><span aria-hidden="true">·</span><a href="/terms">Terms</a><span aria-hidden="true">·</span><a href="/shop-terms">Shop terms</a></div></footer>
+  <!-- TAB 3: MY SHOP -->
+  <div class="tab-panel is-hidden" data-tab-panel="shop">
+    <div class="settings-shell">
+      <section class="shop-hero-card">
+        <span class="shop-hero-icon"><svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>
+        <h2>My shop</h2>
+        <p>Sign in to manage your items, orders and customers.</p>
+        <a class="btn-primary btn-full" href="/login">Sign in to my shop</a>
+      </section>
+    </div>
+  </div>
+
+  
 </main>
+
+<div id="settings-menu" class="settings-menu" popover="auto" aria-label="Settings">
+  <div class="settings-menu-head">
+    <h2>Settings</h2>
+    <button type="button" class="settings-close" popovertarget="settings-menu" popovertargetaction="hide" aria-label="Close settings">×</button>
+  </div>
+  <button type="button" class="settings-row" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
+  <span class="settings-row-icon"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg></span>
+  <span class="settings-row-copy"><b>Appearance</b><small>Switch between light and dark</small></span>
+  <span class="settings-switch" aria-hidden="true"><i></i></span>
+</button>
+  <button type="button" class="settings-row" data-island aria-label="Choose island">
+    <span class="settings-row-icon"><svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    <span class="settings-row-copy"><b>Location</b><small><span data-island-name>Laamu Atoll</span> · islands in Laamu Atoll</small></span>
+    <span class="settings-row-arrow" aria-hidden="true">›</span>
+  </button>
+  <p class="settings-note">Choose an island to see shops in Laamu Atoll.</p>
+  <nav class="settings-legal" aria-label="Legal">
+    <a href="/privacy">Privacy</a><span aria-hidden="true">·</span><a href="/terms">Terms</a><span aria-hidden="true">·</span><a href="/shop-terms">Shop terms</a>
+  </nav>
+</div>
 
 <!-- Mobile Bottom Navigation -->
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <button type="button" class="bottom-nav-btn is-active" data-app-tab="feed">
+  <button type="button" class="bottom-nav-btn is-active" data-app-tab="home" aria-current="page">
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 9h18M9 21V9"></path></svg>
-    <span>Feed</span>
-  </button>
-  <button type="button" class="bottom-nav-btn bottom-nav-post" data-open-composer aria-label="Post item">
-    <span class="bottom-post-circle">+</span>
-    <span>Post</span>
+    <span>Home</span>
   </button>
   <button type="button" class="bottom-nav-btn" data-app-tab="stores">
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"></path><path d="M4 9.5V20h16V9.5"></path><path d="M9 20v-5h6v5"></path></svg>
     <span>Stores</span>
   </button>
+  <button type="button" class="bottom-nav-btn" data-app-tab="shop">
+    <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+    <span>Shop</span>
+  </button>
 </nav>
+
+<!-- Story Viewer -->
+<div class="story-viewer is-hidden" id="story-viewer" role="dialog" aria-modal="true" aria-label="Story">
+  <div class="story-viewer-backdrop" data-story-close></div>
+  <div class="story-card">
+    <div class="story-progress" data-story-progress aria-hidden="true"></div>
+    <div class="story-card-head">
+      <span class="story-card-avatar" data-story-avatar></span>
+      <span class="story-card-name" data-story-name></span>
+      <button type="button" class="story-close" data-story-close aria-label="Close story">×</button>
+    </div>
+    <img class="story-card-image" data-story-image src="" alt="">
+    <p class="story-card-caption" data-story-caption></p>
+    <button type="button" class="story-next" data-story-next aria-label="Next story">›</button>
+  </div>
+</div>
 
 <!-- Create Sale Post Modal -->
 <div class="social-modal-backdrop is-hidden" id="post-composer-modal" role="dialog" aria-modal="true" aria-labelledby="composer-modal-title">
@@ -282,9 +314,10 @@
   </div>
 </div>
 <div class="login-toast is-hidden" id="social-toast"></div>
-<script type="application/json" data-island-data>["Malé","Hulhumalé","Hulhumalé Phase 2","Vilimalé","Addu City","Fuvahmulah","Kulhudhuffushi","Thinadhoo"]</script>
-<script type="application/json" id="eveyla-feed-seed">[]</script>
-<script type="application/json" id="eveyla-store-profiles">{}</script>
+<script type="application/json" data-island-data>["GA. Dhaandhoo","GA. Dhevvadhoo","GA. Dhiyadhoo","GA. Gemanafushi","GA. Kanduhulhudhoo","GA. Kolamaafushi","GA. Kondey","GA. Maamendhoo","GA. Nilandhoo","GA. Vilingili","GDh. Fares-Maathodaa","GDh. Fiyoari","GDh. Gaddhoo","GDh. Hoandeddhoo","GDh. Madaveli","GDh. Nadellaa","GDh. Rathafandhoo","GDh. Thinadhoo","GDh. Vaadhoo"]</script>
+<script type="application/json" id="ganelaamu-stories">[{"id":"pinmaldives","name":"pinmaldives | xtarmv","caption":"Rechargeable battery · MVR 225","island":"Malé","avatar":null,"image":null},{"id":"ekifoh","name":"Ekifoh","caption":"Whoosh! Banban! · MVR 185","island":"Malé","avatar":null,"image":null},{"id":"best-farmers","name":"Best Farmers","caption":"Chicken case · MVR 785","island":"Malé","avatar":null,"image":null},{"id":"saltandsurge","name":"Salt & Surge","caption":"Garmin descent · MVR 36000","island":"Hulhumalé","avatar":null,"image":null},{"id":"zoilya","name":"ZOILYA ONLINE NEST","caption":"Rasily supari · MVR 60","island":"B. Fehendhoo","avatar":null,"image":null},{"id":"snack-attackmv","name":"Snack Attackmv","caption":"Pani puri pack · MVR 195","island":"Malé","avatar":null,"image":null},{"id":"skyprint","name":"SKY PRINT","caption":"Dheyha grade 8 · MVR 150","island":"Malé","avatar":null,"image":null},{"id":"bellora-beauty","name":"Bellora Beauty","caption":"Rhode lip tint · MVR 235","island":"Hulhumalé","avatar":null,"image":null}]</script>
+<script type="application/json" id="ganelaamu-feed-seed">[]</script>
+<script type="application/json" id="ganelaamu-store-profiles">{}</script>
 <script src="/assets/site.js"></script>
 </body>
 </html>
