@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open my shop · Ganelaamu</title>
-<meta name="description" content="Verify your phone and add your shop details.">
+<meta name="description" content="Add your shop details using your Google account.">
 <meta name="theme-color" content="#f6f7f4">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" sizes="any">
@@ -32,33 +32,11 @@
 <main class="onboard-shell">
   <header class="onboard-header">
     <h1>Open my shop</h1>
-    <p>First verify your mobile number, then add your shop details.</p>
+    <p>Sign in with Google, then add your shop details.</p>
   </header>
 
-  <section class="onboard-step" id="phone-step" aria-labelledby="phone-step-title">
-    <h2 id="phone-step-title" tabindex="-1">1. Verify phone</h2>
-    <form id="shop-phone-form" method="post">
-      <div class="field">
-        <label for="shop-phone">Mobile number *</label>
-        <p class="field-hint" id="shop-phone-hint">We use +960 for Maldives numbers.</p>
-        <input id="shop-phone" type="tel" name="phone" placeholder="+960 9XX XXX" autocomplete="tel" inputmode="tel" enterkeyhint="next" aria-describedby="shop-phone-hint" required>
-      </div>
-      <button type="submit" class="btn-primary btn-full" id="send-code-btn">Send code</button>
-    </form>
-    <form id="shop-code-form" method="post" class="is-hidden">
-      <h2 id="shop-code-title" tabindex="-1">Enter your code</h2>
-      <p class="field-hint" id="shop-code-hint">Enter the 6-digit code texted to your phone.</p>
-      <div class="field">
-        <label for="shop-code">Verification code *</label>
-        <input id="shop-code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" aria-describedby="shop-code-hint" required>
-      </div>
-      <button type="submit" class="btn-primary btn-full" id="verify-code-btn">Verify phone</button>
-      <button type="button" class="btn-secondary btn-full" id="edit-shop-phone">Use a different number</button>
-    </form>
-  </section>
-
-  <section class="onboard-step is-hidden" id="shop-details-step" aria-labelledby="shop-details-title">
-    <h2 id="shop-details-title" tabindex="-1">2. Shop details</h2>
+  <section class="onboard-step" id="shop-details-step" aria-labelledby="shop-details-title">
+    <h2 id="shop-details-title" tabindex="-1">Shop details</h2>
     <form id="shop-details-form" method="post">
       <div class="field">
         <label for="shop-name">Shop name *</label>
@@ -107,73 +85,13 @@
 <script>
   (function () {
     var supabase = window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
-    var phoneValue = '';
     var imageData = '';
     var status = document.getElementById('onboard-status');
 
-    function normalizePhone(value) {
-      var digits = String(value || '').replace(/[^\d]/g, '');
-      if (digits.indexOf('960') === 0) return '+' + digits;
-      if (digits.charAt(0) === '0') return '+960' + digits.slice(1);
-      return '+960' + digits;
-    }
     function announce(message, isError) {
       status.textContent = message;
       status.classList.toggle('is-error', Boolean(isError));
     }
-    function showStep(id) {
-      ['phone-step', 'shop-details-step'].forEach(function (name) {
-        document.getElementById(name).classList.toggle('is-hidden', name !== id && name !== 'phone-step');
-      });
-      document.getElementById('shop-phone-form').classList.toggle('is-hidden', id === 'shop-details-step');
-      document.getElementById('shop-code-form').classList.toggle('is-hidden', id !== 'code');
-      if (id === 'shop-details-step') {
-        document.getElementById('shop-details-title').focus();
-        document.getElementById('shop-contact').value = phoneValue;
-      }
-    }
-
-    document.getElementById('shop-phone-form').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      phoneValue = normalizePhone(document.getElementById('shop-phone').value);
-      var button = document.getElementById('send-code-btn');
-      button.disabled = true;
-      button.textContent = 'Sending...';
-      try {
-        var result = await supabase.auth.updateUser({ phone: phoneValue });
-        if (result.error) throw result.error;
-        showStep('code');
-        announce('Code sent to ' + phoneValue, false);
-        document.getElementById('shop-code').focus();
-      } catch (error) {
-        announce(error.message || 'Could not send code', true);
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Send code';
-      }
-    });
-
-    document.getElementById('shop-code-form').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      var token = document.getElementById('shop-code').value.trim();
-      var button = document.getElementById('verify-code-btn');
-      button.disabled = true;
-      try {
-        var result = await supabase.auth.verifyOtp({ phone: phoneValue, token: token, type: 'sms' });
-        if (result.error) throw result.error;
-        showStep('shop-details-step');
-        announce('Phone verified. Add your shop details.', false);
-      } catch (error) {
-        announce(error.message || 'Verification failed', true);
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    document.getElementById('edit-shop-phone').addEventListener('click', function () {
-      showStep('phone-step');
-      document.getElementById('shop-phone').focus();
-    });
 
     document.getElementById('shop-image').addEventListener('change', function (event) {
       var file = event.target.files && event.target.files[0];
