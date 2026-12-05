@@ -505,11 +505,19 @@
     toastTimer = setTimeout(() => toast.classList.add('is-hidden'), 3500);
   }
 
-  // 1. Verify Authentication
+  // 1. Verify Authentication (client-side only; production must enforce this server-side)
+  function isAdmin(session) {
+    if (!session || !session.user) return false;
+    var identities = session.user.identities || [];
+    return identities.some(function(identity) {
+      var email = (identity.identity_data && identity.identity_data.email) || identity.email || '';
+      return identity.provider === 'google' && /@gmail\.com$/i.test(email);
+    });
+  }
   async function initAuth() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      window.location.replace('/login');
+    if (!session || !isAdmin(session)) {
+      window.location.replace('/admin/login');
       return;
     }
     currentSession = session;
@@ -519,7 +527,7 @@
 
   document.getElementById('btn-logout').addEventListener('click', async () => {
     await supabase.auth.signOut();
-    window.location.replace('/login');
+    window.location.replace('/admin/login');
   });
 
   // 2. Load Shops from Supabase

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · Ganelaamu</title>
+<meta name="description" content="Your customer account on Ganelaamu.">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="account-page">
+<style>
+  .account-page { background: var(--bg); color: var(--ink-900); font-family: var(--font-body); margin: 0; min-height: 100vh; }
+  .account-shell { max-width: 440px; margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .account-shell h1 { font-family: var(--font-display); font-size: 28px; }
+  .account-shell p { color: var(--ink-500); font-size: 14px; }
+  .account-shell button { min-height: 44px; border: 0; border-radius: 12px; background: var(--green-600); color: #fff; font-weight: 700; }
+  .account-shell a { color: var(--green-600); font-weight: 700; }
+</style>
+<main class="account-shell">
+  <h1>My account</h1>
+  <p id="account-phone">Loading...</p>
+  <p>Your posts and orders stay in your customer account. To open a store, sign in again and link Gmail.</p>
+  <a href="/admin/login">Open a store →</a>
+  <button type="button" id="account-logout">Sign out</button>
+  <a href="/">← Back to Home</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (function() {
+    const supabase = window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    function roleOf(session) {
+      var role = session && session.user && session.user.app_metadata && session.user.app_metadata.role;
+      return role === 'admin' ? 'admin' : 'customer';
+    }
+    supabase.auth.getSession().then(function(result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      var identities = session.user.identities || [];
+      var hasGmail = identities.some(function(identity) {
+        var email = (identity.identity_data && identity.identity_data.email) || identity.email || '';
+        return identity.provider === 'google' && /@gmail\.com$/i.test(email);
+      });
+      if (hasGmail) {
+        window.location.replace('/admin');
+        return;
+      }
+      document.getElementById('account-phone').textContent = session.user.phone || 'Mobile number verified';
+    });
+    document.getElementById('account-logout').addEventListener('click', async function() {
+      await supabase.auth.signOut();
+      window.location.replace('/');
+    });
+  })();
+</script>
+</body>
+</html>
