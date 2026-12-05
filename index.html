@@ -13,6 +13,20 @@
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (function () {
+    if (location.pathname.replace(/\/$/, '') === '/login') return;
+    var client = window.supabase && window.supabase.createClient(
+      'https://okapvupozbtrbaeqgqof.supabase.co',
+      'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
+    );
+    if (!client) return;
+    client.auth.getSession().then(function (result) {
+      if (!result.data || !result.data.session) window.location.replace('/login');
+    });
+  })();
+</script>
 </head>
 <body class="home-page social-app">
 <main class="page">
@@ -86,7 +100,7 @@
       
       <section class="sell-card">
         <span class="sell-copy"><span class="sell-title">Sell here</span><span class="sell-sub">Post items directly to the live feed or manage your storefront.</span></span>
-        <a class="sell-btn" href="/admin/login">Open my shop</a>
+        <a class="sell-btn" href="/login">Open my shop</a>
       </section>
     </div>
   </div>
@@ -98,7 +112,7 @@
         <span class="shop-hero-icon"><svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>
         <h2>My shop</h2>
         <p>Sign in to manage your items, orders and customers.</p>
-        <a class="btn-primary btn-full" href="/admin/login">Sign in to my shop</a>
+        <a class="btn-primary btn-full" href="/login">Sign in to my shop</a>
       </section>
     </div>
   </div>
@@ -123,7 +137,7 @@
   </button>
   <p class="settings-note">Choose an island to see shops in Laamu Atoll.</p>
   <nav class="settings-legal" aria-label="Accounts">
-    <a href="/signup">Create account</a><span aria-hidden="true">·</span><a href="/login">Sign in</a><span aria-hidden="true">·</span><a href="/admin/login">Admin sign in</a>
+    <a href="/login">Sign in / Manage store</a>
   </nav>
   <nav class="settings-legal" aria-label="Legal">
     <a href="/privacy">Privacy</a><span aria-hidden="true">·</span><a href="/terms">Terms</a><span aria-hidden="true">·</span><a href="/shop-terms">Shop terms</a>
