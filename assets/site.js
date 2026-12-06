@@ -654,6 +654,13 @@
     var PROFILE_STORAGE_KEY = 'ganelaamu-seller-defaults-v1';
     var activeTab = 'home';
     var activeFeedCat = 'all';
+    var feedFilterGroups = {
+      'locals': ['other', 'homefood'],
+      'rentals': ['other'],
+      'food-order': ['homefood', 'rest'],
+      'services': ['salon', 'other', 'auto'],
+      'shops': null
+    };
     var uploadedImageDataUrl = '';
 
     var storeProfiles = {};
@@ -746,7 +753,14 @@
     function renderFeed() {
       var posts = getActivePosts();
       if (activeFeedCat !== 'all') {
-        posts = posts.filter(function (p) { return p.categorySlug === activeFeedCat; });
+        var group = feedFilterGroups[activeFeedCat];
+        if (group === null) {
+          // "Shops" shows every post.
+        } else if (group) {
+          posts = posts.filter(function (p) { return group.indexOf(p.categorySlug) !== -1; });
+        } else {
+          posts = posts.filter(function (p) { return p.categorySlug === activeFeedCat; });
+        }
       }
       if (!posts.length) {
         feedList.innerHTML =

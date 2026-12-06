@@ -56,11 +56,11 @@
       <fieldset class="shop-type-field">
         <legend>Shop type *</legend>
         <div class="radio-grid">
-          <label><input type="radio" name="shopType" value="Grocery shop" required> Grocery shop</label>
-          <label><input type="radio" name="shopType" value="Cafe"> Cafe</label>
+          <label><input type="radio" name="shopType" value="Locals" required> Locals</label>
           <label><input type="radio" name="shopType" value="Rentals"> Rentals</label>
-          <label><input type="radio" name="shopType" value="Local goods"> Local goods</label>
           <label><input type="radio" name="shopType" value="Food order"> Food order</label>
+          <label><input type="radio" name="shopType" value="Services"> Services</label>
+          <label><input type="radio" name="shopType" value="Shops"> Shops</label>
         </div>
       </fieldset>
       <div class="field">
@@ -121,11 +121,11 @@
       var island = document.getElementById('shop-island').value;
       var description = document.getElementById('shop-description').value.trim();
       var map = {
-        'Grocery shop': { category: 'Groceries', type: 'grocery' },
-        'Cafe': { category: 'Restaurant & café', type: 'restaurant' },
+        'Locals': { category: 'Other', type: 'grocery' },
         'Rentals': { category: 'Other', type: 'grocery' },
-        'Local goods': { category: 'Other', type: 'grocery' },
-        'Food order': { category: 'Home food', type: 'restaurant' }
+        'Food order': { category: 'Home food', type: 'restaurant' },
+        'Services': { category: 'Other', type: 'grocery' },
+        'Shops': { category: 'Other', type: 'grocery' }
       };
       var mapped = map[type];
       var record = {
