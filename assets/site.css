@@ -1680,6 +1680,9 @@ body.sheet-open { overflow: hidden; }
   font-size: 16px;
 }
 .story-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.story-add-ring { background: var(--ink-200); }
+.story-add .story-avatar { color: var(--green-600); font-size: 24px; }
+.story-composer-form { padding: 0 18px 18px; }
 .story-name {
   inline-size: 74px;
   overflow: hidden;

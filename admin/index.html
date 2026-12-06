@@ -359,6 +359,34 @@
     transform: translateY(20px);
     pointer-events: none;
   }
+  .admin-panel {
+    margin-top: 28px;
+    background: #17201a;
+    border: 1px solid #233128;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .admin-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .admin-panel-head h2 { font-size: 1rem; color: #fff; margin: 0; }
+  .admin-panel-note { color: #9ca3af; font-size: 0.8rem; margin: 0 0 12px; }
+  .admin-panel .admin-table-wrap { margin-top: 0; }
+  .premium-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #12a150;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .premium-badge.is-free { background: #374151; color: #d1d5db; }
 </style>
 
 <header class="admin-header">
@@ -427,6 +455,42 @@
       </tbody>
     </table>
   </div>
+
+  <section class="admin-panel" aria-labelledby="admin-users-title">
+    <div class="admin-panel-head">
+      <h2 id="admin-users-title">Users &amp; premium access</h2>
+      <button type="button" id="btn-load-users" class="admin-btn admin-btn-outline">Load users</button>
+    </div>
+    <p class="admin-panel-note">Calls the <code>admin-users</code> Edge Function, which must use a service-role key.</p>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>User</th><th>Phone</th><th>Status</th><th style="text-align: right;">Action</th></tr>
+        </thead>
+        <tbody id="admin-users-tbody">
+          <tr><td colspan="4" style="text-align: center; padding: 24px; color: #9ca3af;">Press “Load users”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="admin-panel" aria-labelledby="admin-untagged-title">
+    <div class="admin-panel-head">
+      <h2 id="admin-untagged-title">Untagged posts</h2>
+      <button type="button" id="btn-load-untagged" class="admin-btn admin-btn-outline">Load untagged posts</button>
+    </div>
+    <p class="admin-panel-note">Reads posts from Supabase where <code>category_slug</code> is empty.</p>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Post</th><th>Category</th><th style="text-align: right;">Action</th></tr>
+        </thead>
+        <tbody id="admin-untagged-tbody">
+          <tr><td colspan="3" style="text-align: center; padding: 24px; color: #9ca3af;">Press “Load untagged posts”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <!-- Add / Edit Modal -->
@@ -748,6 +812,145 @@
       btn.textContent = '🗑️ Delete All Shops';
     }
   });
+
+  function emptyAdminRow(tbody, message, colspan) {
+    tbody.innerHTML = '';
+    var row = document.createElement('tr');
+    var cell = document.createElement('td');
+    cell.colSpan = colspan;
+    cell.style.textAlign = 'center';
+    cell.style.padding = '24px';
+    cell.style.color = '#9ca3af';
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.appendChild(row);
+  }
+
+  async function loadUsers() {
+    var tbody = document.getElementById('admin-users-tbody');
+    emptyAdminRow(tbody, 'Loading users...', 4);
+    try {
+      var result = await supabase.functions.invoke('admin-users', { body: { action: 'list' } });
+      if (result.error) throw result.error;
+      var users = (result.data && (result.data.users || result.data)) || [];
+      tbody.innerHTML = '';
+      if (!users.length) {
+        emptyAdminRow(tbody, 'No users returned. Deploy the admin-users Edge Function.', 4);
+        return;
+      }
+      users.forEach(function (user) {
+        var premium = Boolean(user.app_metadata && user.app_metadata.premium === true);
+        var row = document.createElement('tr');
+        var emailCell = document.createElement('td');
+        emailCell.textContent = user.email || '—';
+        var phoneCell = document.createElement('td');
+        phoneCell.textContent = user.phone || '—';
+        var statusCell = document.createElement('td');
+        var badge = document.createElement('span');
+        badge.className = 'premium-badge' + (premium ? '' : ' is-free');
+        badge.textContent = premium ? 'Premium' : 'Free';
+        statusCell.appendChild(badge);
+        var actionCell = document.createElement('td');
+        actionCell.style.textAlign = 'right';
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-btn ' + (premium ? 'admin-btn-outline' : 'admin-btn-primary');
+        button.textContent = premium ? 'Remove premium' : 'Grant premium';
+        button.setAttribute('data-premium-id', user.id);
+        button.setAttribute('data-premium-next', premium ? 'false' : 'true');
+        actionCell.appendChild(button);
+        row.append(emailCell, phoneCell, statusCell, actionCell);
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      emptyAdminRow(tbody, 'Error: ' + (error.message || 'could not load users'), 4);
+    }
+  }
+
+  document.getElementById('admin-users-tbody').addEventListener('click', async function (event) {
+    var button = event.target.closest('[data-premium-id]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      var result = await supabase.functions.invoke('admin-users', {
+        body: {
+          action: 'set-premium',
+          userId: button.getAttribute('data-premium-id'),
+          premium: button.getAttribute('data-premium-next') === 'true'
+        }
+      });
+      if (result.error) throw result.error;
+      showToast('Premium access updated.', false);
+      await loadUsers();
+    } catch (error) {
+      showToast('Error: ' + (error.message || 'could not update premium'), true);
+      button.disabled = false;
+    }
+  });
+
+  async function loadUntagged() {
+    var tbody = document.getElementById('admin-untagged-tbody');
+    emptyAdminRow(tbody, 'Loading untagged posts...', 3);
+    try {
+      var fields = 'id,item_name,caption,category_slug';
+      var nullResult = await supabase.from('posts').select(fields).is('category_slug', null);
+      var emptyResult = await supabase.from('posts').select(fields).eq('category_slug', '');
+      if (nullResult.error) throw nullResult.error;
+      if (emptyResult.error) throw emptyResult.error;
+      var rows = (nullResult.data || []).concat(emptyResult.data || []);
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        emptyAdminRow(tbody, 'No untagged posts found.', 3);
+        return;
+      }
+      rows.forEach(function (post) {
+        var row = document.createElement('tr');
+        var postCell = document.createElement('td');
+        postCell.textContent = post.item_name || post.caption || post.id;
+        var categoryCell = document.createElement('td');
+        var select = document.createElement('select');
+        select.className = 'admin-select';
+        select.innerHTML = '<option value="">Choose category</option>' + '<option value="grocery">Groceries</option><option value="homefood">Home food</option><option value="rest">Restaurant &amp; café</option><option value="bakery">Bakery &amp; cakes</option><option value="snack">Snacks &amp; treats</option><option value="fish">Fish &amp; seafood</option><option value="fashion">Fashion &amp; clothing</option><option value="beauty">Beauty &amp; cosmetics</option><option value="elec">Electronics</option><option value="topup">Top-ups &amp; gift cards</option><option value="toys">Toys &amp; games</option><option value="baby">Baby &amp; kids</option><option value="books">Books &amp; stationery</option><option value="living">Home &amp; living</option><option value="craft">Crafts &amp; handmade</option><option value="flower">Flowers &amp; gifts</option><option value="auto">Motorbike &amp; auto parts</option><option value="salon">Salons &amp; spas</option><option value="trips">Trips &amp; activities</option><option value="sports">Sports &amp; classes</option><option value="other">Other</option>';
+        categoryCell.appendChild(select);
+        var actionCell = document.createElement('td');
+        actionCell.style.textAlign = 'right';
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-btn admin-btn-primary';
+        button.textContent = 'Save category';
+        button.setAttribute('data-post-id', post.id);
+        actionCell.appendChild(button);
+        row.append(postCell, categoryCell, actionCell);
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      emptyAdminRow(tbody, 'Error: ' + (error.message || 'could not load posts'), 3);
+    }
+  }
+
+  document.getElementById('admin-untagged-tbody').addEventListener('click', async function (event) {
+    var button = event.target.closest('[data-post-id]');
+    if (!button) return;
+    var select = button.closest('tr').querySelector('select');
+    var slug = select && select.value;
+    if (!slug) {
+      showToast('Choose a category first.', true);
+      return;
+    }
+    button.disabled = true;
+    try {
+      var result = await supabase.from('posts').update({ category_slug: slug }).eq('id', button.getAttribute('data-post-id'));
+      if (result.error) throw result.error;
+      showToast('Category saved.', false);
+      button.textContent = 'Saved';
+    } catch (error) {
+      showToast('Error: ' + (error.message || 'could not save category'), true);
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById('btn-load-users').addEventListener('click', loadUsers);
+  document.getElementById('btn-load-untagged').addEventListener('click', loadUntagged);
 
   initAuth();
 })();

@@ -41,35 +41,15 @@
   <!-- TAB 1: SOCIAL MEDIA SCROLLING FEED -->
   <div class="tab-panel" data-tab-panel="home">
     <div class="feed-shell">
-      <section class="stories-section" aria-roledescription="carousel" aria-label="Stories from premium sellers">
-        <div class="stories-scroll" tabindex="0" role="group" aria-label="Premium seller stories">
-          <button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="1 of 8: pinmaldives | xtarmv" data-story="pinmaldives">
-            <span class="story-ring"><span class="story-avatar">P|</span></span>
-            <span class="story-name">pinmaldives | xtarmv</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="2 of 8: Ekifoh" data-story="ekifoh">
-            <span class="story-ring"><span class="story-avatar">E</span></span>
-            <span class="story-name">Ekifoh</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="3 of 8: Best Farmers" data-story="best-farmers">
-            <span class="story-ring"><span class="story-avatar">BF</span></span>
-            <span class="story-name">Best Farmers</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="4 of 8: Salt &amp; Surge" data-story="saltandsurge">
-            <span class="story-ring"><span class="story-avatar">S&amp;</span></span>
-            <span class="story-name">Salt &amp; Surge</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="5 of 8: ZOILYA ONLINE NEST" data-story="zoilya">
-            <span class="story-ring"><span class="story-avatar">ZO</span></span>
-            <span class="story-name">ZOILYA ONLINE NEST</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="6 of 8: Snack Attackmv" data-story="snack-attackmv">
-            <span class="story-ring"><span class="story-avatar">SA</span></span>
-            <span class="story-name">Snack Attackmv</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="7 of 8: SKY PRINT" data-story="skyprint">
-            <span class="story-ring"><span class="story-avatar">SP</span></span>
-            <span class="story-name">SKY PRINT</span>
-          </button><button type="button" class="story-item" role="group" aria-roledescription="slide" aria-label="8 of 8: Bellora Beauty" data-story="bellora-beauty">
-            <span class="story-ring"><span class="story-avatar">BB</span></span>
-            <span class="story-name">Bellora Beauty</span>
-          </button>
-        </div>
-      </section>
+      <section class="stories-section" data-story-count="0" aria-roledescription="carousel" aria-label="Stories from premium sellers">
+      <div class="stories-scroll" tabindex="0" role="group" aria-label="Premium seller stories">
+        
+        <button type="button" class="story-item story-add is-hidden" data-story-add aria-label="Add your story">
+          <span class="story-ring story-add-ring"><span class="story-avatar">+</span></span>
+          <span class="story-name">Your story</span>
+        </button>
+      </div>
+    </section>
       <div class="chip-row feed-cats" role="tablist" aria-label="Filter feed by type">
         <button type="button" class="chip feed-cat-chip is-selected" data-feed-cat="all" aria-pressed="true">All</button><button type="button" class="chip feed-cat-chip" data-feed-cat="locals" aria-pressed="false">Locals</button><button type="button" class="chip feed-cat-chip" data-feed-cat="rentals" aria-pressed="false">Rentals</button><button type="button" class="chip feed-cat-chip" data-feed-cat="food-order" aria-pressed="false">Food order</button><button type="button" class="chip feed-cat-chip" data-feed-cat="services" aria-pressed="false">Services</button><button type="button" class="chip feed-cat-chip" data-feed-cat="shops" aria-pressed="false">Shops</button>
       </div>
@@ -158,6 +138,28 @@
     <span>Shop</span>
   </button>
 </nav>
+
+<!-- Add Story Modal -->
+<div class="social-modal-backdrop is-hidden" id="story-composer-modal" role="dialog" aria-modal="true" aria-labelledby="story-composer-title">
+  <div class="social-modal">
+    <div class="social-modal-head">
+      <h2 id="story-composer-title">Add your story</h2>
+      <button type="button" class="modal-close" data-story-close aria-label="Close">×</button>
+    </div>
+    <form id="story-composer-form" class="story-composer-form">
+      <div class="field">
+        <label for="story-image">Story image *</label>
+        <p class="field-hint" id="story-image-hint">JPG or PNG, up to 2 MB.</p>
+        <input id="story-image" type="file" name="image" accept="image/*" aria-describedby="story-image-hint" required>
+      </div>
+      <div class="field">
+        <label for="story-caption">Caption</label>
+        <input id="story-caption" type="text" name="caption" maxlength="120" placeholder="What's new?">
+      </div>
+      <button type="submit" class="btn-primary btn-full">Share story</button>
+    </form>
+  </div>
+</div>
 
 <!-- Story Viewer -->
 <div class="story-viewer is-hidden" id="story-viewer" role="dialog" aria-modal="true" aria-label="Story">
@@ -331,9 +333,21 @@
 </div>
 <div class="login-toast is-hidden" id="social-toast"></div>
 <script type="application/json" data-island-data>["Hithadhoo","Kunahandhoo","Maamendhoo","Maavah","Fonadhoo","Gan","Maabaidhoo","Mundoo","Dhanbidhoo","Isdhoo","Kalaidhoo"]</script>
-<script type="application/json" id="ganelaamu-stories">[{"id":"pinmaldives","name":"pinmaldives | xtarmv","caption":"Rechargeable battery · MVR 225","island":"Malé","avatar":null,"image":null},{"id":"ekifoh","name":"Ekifoh","caption":"Whoosh! Banban! · MVR 185","island":"Malé","avatar":null,"image":null},{"id":"best-farmers","name":"Best Farmers","caption":"Chicken case · MVR 785","island":"Malé","avatar":null,"image":null},{"id":"saltandsurge","name":"Salt & Surge","caption":"Garmin descent · MVR 36000","island":"Hulhumalé","avatar":null,"image":null},{"id":"zoilya","name":"ZOILYA ONLINE NEST","caption":"Rasily supari · MVR 60","island":"B. Fehendhoo","avatar":null,"image":null},{"id":"snack-attackmv","name":"Snack Attackmv","caption":"Pani puri pack · MVR 195","island":"Malé","avatar":null,"image":null},{"id":"skyprint","name":"SKY PRINT","caption":"Dheyha grade 8 · MVR 150","island":"Malé","avatar":null,"image":null},{"id":"bellora-beauty","name":"Bellora Beauty","caption":"Rhode lip tint · MVR 235","island":"Hulhumalé","avatar":null,"image":null}]</script>
+<script type="application/json" id="ganelaamu-stories">[]</script>
 <script type="application/json" id="ganelaamu-feed-seed">[]</script>
 <script type="application/json" id="ganelaamu-store-profiles">{}</script>
+<script>
+  (function () {
+    var client = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    if (!client) return;
+    client.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      var premium = Boolean(session && session.user && session.user.app_metadata && session.user.app_metadata.premium === true);
+      document.documentElement.setAttribute('data-premium', premium ? 'true' : 'false');
+      document.dispatchEvent(new CustomEvent('premium-ready', { detail: { premium: premium, session: session } }));
+    });
+  })();
+</script>
 <script src="/assets/site.js"></script>
 </body>
 </html>

@@ -78,8 +78,49 @@
     return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (part) { return part[0] || ''; }).join('').toUpperCase() || '?';
   };
   var storyViewer = doc.getElementById('story-viewer');
+  var storySection = doc.querySelector('.stories-section');
+  var storyAddBtn = doc.querySelector('[data-story-add]');
+  var storyComposer = doc.getElementById('story-composer-modal');
   var storyIndex = -1;
   var storyTimer = null;
+
+  try {
+    var savedStories = JSON.parse(localStorage.getItem('ganelaamu-stories-v1') || '[]');
+    if (savedStories.length) storyList = savedStories.concat(storyList);
+  } catch (error) {
+    /* ignore unreadable local stories */
+  }
+
+  function syncPremiumStories(premium) {
+    if (!storySection) return;
+    if (!premium && !storyList.length) {
+      storySection.classList.add('is-hidden');
+      return;
+    }
+    storySection.classList.remove('is-hidden');
+    if (storyAddBtn) storyAddBtn.classList.toggle('is-hidden', !premium);
+  }
+  syncPremiumStories(doc.documentElement.getAttribute('data-premium') === 'true');
+  doc.addEventListener('premium-ready', function (event) {
+    syncPremiumStories(Boolean(event.detail && event.detail.premium));
+  });
+
+  function addStoryTile(story) {
+    var scroll = doc.querySelector('.stories-scroll');
+    if (!scroll || !storyAddBtn) return;
+    var button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'story-item';
+    button.setAttribute('data-story', story.id);
+    button.setAttribute('role', 'group');
+    button.setAttribute('aria-roledescription', 'slide');
+    button.setAttribute('aria-label', (storyList.length) + ' of ' + storyList.length + ': ' + story.name);
+    button.innerHTML = '<span class="story-ring"><span class="story-avatar">' +
+      (story.avatar ? '<img src="' + escapeAttr(story.avatar) + '" alt="">' : escapeHtml(storyInitials(story.name))) +
+      '</span></span><span class="story-name">' + escapeHtml(story.name) + '</span>';
+    scroll.insertBefore(button, storyAddBtn);
+    if (storySection) storySection.setAttribute('data-story-count', String(storyList.length));
+  }
 
   function renderStory() {
     if (!storyViewer || storyIndex < 0) return;
@@ -138,15 +179,61 @@
       openStory(trigger.getAttribute('data-story'));
       return;
     }
+    if (event.target.closest('[data-story-add]')) {
+      if (storyComposer) storyComposer.classList.remove('is-hidden');
+      return;
+    }
     if (event.target.closest('[data-story-next]')) {
       nextStory();
       return;
     }
-    if (event.target.closest('[data-story-close]')) closeStory();
+    if (event.target.closest('[data-story-close]')) {
+      if (storyComposer && storyComposer.contains(event.target)) storyComposer.classList.add('is-hidden');
+      else closeStory();
+    }
   });
   doc.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && storyViewer && !storyViewer.classList.contains('is-hidden')) closeStory();
+    if (event.key !== 'Escape') return;
+    if (storyComposer && !storyComposer.classList.contains('is-hidden')) {
+      storyComposer.classList.add('is-hidden');
+      return;
+    }
+    if (storyViewer && !storyViewer.classList.contains('is-hidden')) closeStory();
   });
+
+  var storyComposerForm = doc.getElementById('story-composer-form');
+  if (storyComposerForm) {
+    storyComposerForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var fileInput = doc.getElementById('story-image');
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var story = {
+          id: 'story-' + Date.now(),
+          name: 'You',
+          avatar: String(reader.result),
+          image: String(reader.result),
+          caption: doc.getElementById('story-caption').value.trim() || 'New story',
+          island: ''
+        };
+        storyList.unshift(story);
+        try {
+          localStorage.setItem('ganelaamu-stories-v1', JSON.stringify(storyList));
+        } catch (error) {
+          /* storage may be full */
+        }
+        addStoryTile(story);
+        syncPremiumStories(doc.documentElement.getAttribute('data-premium') === 'true');
+        storyComposerForm.reset();
+        storyComposer.classList.add('is-hidden');
+        openStory(story.id);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   /* ---------------------------------------------------------------- search hint */
 
