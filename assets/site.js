@@ -839,6 +839,7 @@
     }
 
     function formatTimeLeft(expiresAt) {
+      if (!expiresAt) return { text: 'Always on', urgent: false };
       var leftMs = expiresAt - Date.now();
       if (leftMs <= 0) return { text: 'Expired', urgent: true };
       var leftMin = Math.ceil(leftMs / 60000);
@@ -1210,6 +1211,20 @@
     var uploadLabel = doc.getElementById('composer-upload-label');
     var composerForm = doc.getElementById('post-composer-form');
     var autoStore = null;
+    var isPremiumUser = doc.documentElement.getAttribute('data-premium') === 'true';
+    var durationSelect = doc.getElementById('post-duration');
+    var premiumDurationOption = doc.getElementById('post-duration-premium');
+
+    function syncPremiumDuration() {
+      if (!durationSelect || !premiumDurationOption) return;
+      premiumDurationOption.hidden = !isPremiumUser;
+      if (!isPremiumUser && durationSelect.value === 'never') durationSelect.value = '336';
+    }
+    syncPremiumDuration();
+    doc.addEventListener('premium-ready', function (event) {
+      isPremiumUser = Boolean(event.detail && event.detail.premium);
+      syncPremiumDuration();
+    });
 
     if (fileInput) {
       fileInput.addEventListener('change', function () {
@@ -1264,7 +1279,16 @@
           storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'user-seller';
         var whatsapp = doc.getElementById('post-whatsapp').value.trim();
         var island = doc.getElementById('post-island').value.trim() || 'Malé';
-        var durationHours = Number(doc.getElementById('post-duration').value) || 48;
+        var durationValue = doc.getElementById('post-duration').value;
+        if (durationValue === 'never' && !isPremiumUser) {
+          showSocialToast('Never-expiring posts are for premium shops.', true);
+          return;
+        }
+        var durationHours = durationValue === 'never' ? 0 : Number(durationValue) || 48;
+        if (!isPremiumUser && durationHours > 336) {
+          showSocialToast('Free shops can post for up to 14 days.', true);
+          return;
+        }
         var availRadio = composerForm.querySelector('input[name="availability"]:checked');
         var availability = availRadio ? availRadio.value : 'Taking Orders';
         var imageUrl = uploadedImageDataUrl || doc.getElementById('post-image-url').value.trim();
@@ -1287,7 +1311,7 @@
           caption: doc.getElementById('post-caption').value.trim(),
           image: imageUrl,
           createdAt: created,
-          expiresAt: created + durationHours * 3600000
+          expiresAt: durationValue === 'never' ? null : created + durationHours * 3600000
         };
 
         var userPosts = loadUserPosts();
