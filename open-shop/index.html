@@ -159,8 +159,12 @@
         'Shops': { category: 'Other', type: 'grocery' }
       };
       var mapped = map[type];
+      var sessionResult = await supabase.auth.getSession();
+      var userId = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user.id;
       var record = {
         name: name,
+        user_id: userId,
+        owner_id: userId,
         slug: 'shop-' + Date.now(),
         category: mapped.category,
         type: mapped.type,
@@ -180,7 +184,13 @@
       try {
         var result = await insertShopSafely(record);
         if (result.error) throw result.error;
-        announce('Shop saved. It will appear in admin.', false);
+        var savedRecord = Object.assign({}, record, { id: result.data && result.data.id });
+        try {
+          localStorage.setItem('ganelaamu-shop-profile-v1', JSON.stringify(savedRecord));
+        } catch (storageError) {
+          /* ignore storage failures */
+        }
+        announce('Shop saved. It will appear in My shop and admin.', false);
         form.reset();
         var preview = document.getElementById('shop-image-preview');
         preview.hidden = true;
