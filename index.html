@@ -273,14 +273,18 @@
         </div>
         <div class="composer-field">
           <label for="post-island">Island / Location</label>
-          <input type="text" id="post-island" value="Malé" placeholder="Malé, Hulhumalé...">
+          <select id="post-island" required>
+            <option value="">Choose an island</option>
+            <option value="Hithadhoo">Hithadhoo</option><option value="Kunahandhoo">Kunahandhoo</option><option value="Maamendhoo">Maamendhoo</option><option value="Maavah">Maavah</option><option value="Fonadhoo">Fonadhoo</option><option value="Gan">Gan</option><option value="Maabaidhoo">Maabaidhoo</option><option value="Mundoo">Mundoo</option><option value="Dhanbidhoo">Dhanbidhoo</option><option value="Isdhoo">Isdhoo</option><option value="Kalaidhoo">Kalaidhoo</option>
+          </select>
         </div>
       </div>
 
       <div class="composer-row-2">
         <div class="composer-field">
-          <label for="post-store-name">Your name or Store name *</label>
-          <input type="text" id="post-store-name" required placeholder="e.g. Island Mart or Aishath">
+          <label for="post-store-name">Store (from your shop profile)</label>
+          <input type="text" id="post-store-name" readonly required placeholder="Set up your shop first">
+          <p class="field-hint"><a href="/open-shop">Edit shop profile</a></p>
         </div>
         <div class="composer-field">
           <label for="post-whatsapp">WhatsApp / Viber number</label>

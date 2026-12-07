@@ -993,6 +993,17 @@
 
       var openComposerBtn = event.target.closest('[data-open-composer]');
       if (openComposerBtn) {
+        try {
+          autoStore = JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null');
+        } catch (e) {
+          autoStore = null;
+        }
+        if (autoStore) {
+          if (autoStore.name || autoStore.shop_name) doc.getElementById('post-store-name').value = autoStore.name || autoStore.shop_name;
+          if (autoStore.island) doc.getElementById('post-island').value = autoStore.island;
+          var shopContact = autoStore.whatsapp_number || autoStore.phone || autoStore.contact;
+          if (shopContact) doc.getElementById('post-whatsapp').value = shopContact;
+        }
         openModal('post-composer-modal');
         return;
       }
@@ -1198,6 +1209,7 @@
     var previewImg = doc.getElementById('post-image-preview');
     var uploadLabel = doc.getElementById('composer-upload-label');
     var composerForm = doc.getElementById('post-composer-form');
+    var autoStore = null;
 
     if (fileInput) {
       fileInput.addEventListener('change', function () {
@@ -1225,12 +1237,20 @@
       });
     }
 
-    // Pre-fill seller details if saved previously
+    // Pre-fill the store from the user's shop profile; user only edits item details.
+    try {
+      autoStore = JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null');
+    } catch (e) {
+      autoStore = null;
+    }
     try {
       var savedSeller = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}');
-      if (savedSeller.storeName) doc.getElementById('post-store-name').value = savedSeller.storeName;
-      if (savedSeller.whatsapp) doc.getElementById('post-whatsapp').value = savedSeller.whatsapp;
-      if (savedSeller.island) doc.getElementById('post-island').value = savedSeller.island;
+      var storeName = (autoStore && (autoStore.name || autoStore.shop_name)) || savedSeller.storeName || '';
+      var contact = (autoStore && (autoStore.whatsapp_number || autoStore.phone || autoStore.contact)) || savedSeller.whatsapp || '';
+      var island = (autoStore && autoStore.island) || savedSeller.island || '';
+      if (storeName) doc.getElementById('post-store-name').value = storeName;
+      if (contact) doc.getElementById('post-whatsapp').value = contact;
+      if (island) doc.getElementById('post-island').value = island;
     } catch (e) { /* ignore */ }
 
     if (composerForm) {
@@ -1240,7 +1260,8 @@
         var catSlug = catSelect.value;
         var catTitle = catSelect.options[catSelect.selectedIndex].textContent;
         var storeName = doc.getElementById('post-store-name').value.trim();
-        var storeSlug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'user-seller';
+        var storeSlug = (autoStore && (autoStore.slug || autoStore.id)) ||
+          storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'user-seller';
         var whatsapp = doc.getElementById('post-whatsapp').value.trim();
         var island = doc.getElementById('post-island').value.trim() || 'Malé';
         var durationHours = Number(doc.getElementById('post-duration').value) || 48;
@@ -1253,7 +1274,7 @@
           id: 'post-' + created,
           storeSlug: storeSlug,
           storeName: storeName,
-          storeLogo: null,
+          storeLogo: (autoStore && (autoStore.logo_url || autoStore.logo)) || null,
           verified: false,
           island: island,
           whatsapp: whatsapp,
