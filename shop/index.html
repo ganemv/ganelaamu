@@ -45,6 +45,7 @@
 </script>
 </head>
 <body class="shop-page">
+<a class="shop-edit-btn is-hidden" id="shop-edit-btn" href="/open-shop" aria-label="Edit shop">✎</a>
 <main class="page shop-page-main">
   <header class="shop-profile-head" id="shop-profile-head">
     <div class="shop-avatar-wrap">
@@ -86,6 +87,20 @@
     var slug = new URLSearchParams(location.search).get('s') || location.hash.replace(/^#/, '');
     var shop = null;
     var posts = [];
+    var viewerIsOwner = false;
+
+    function syncEditButton() {
+      var button = document.getElementById('shop-edit-btn');
+      if (!button) return;
+      var local = null;
+      try {
+        local = JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null');
+      } catch (error) {
+        local = null;
+      }
+      var owns = Boolean(local && shop && (local.slug === shop.slug || local.id === shop.id || (local.user_id && local.user_id === shop.user_id)));
+      button.classList.toggle('is-hidden', !owns && !viewerIsOwner);
+    }
 
     function pick(row, keys) {
       for (var i = 0; i < keys.length; i++) {
@@ -130,6 +145,7 @@
         b.textContent = 'Message on Viber';
         contact.appendChild(b);
       }
+      syncEditButton();
     }
     function renderPosts() {
       var grid = document.getElementById('shop-post-grid');
@@ -201,6 +217,13 @@
       var row = result.data && result.data[0];
       if (row) shop = row;
       loadLocal();
+      client.auth.getSession().then(function (sessionResult) {
+        var session = sessionResult.data && sessionResult.data.session;
+        if (session && shop && (session.user.id === shop.user_id || session.user.id === shop.owner_id)) {
+          viewerIsOwner = true;
+          syncEditButton();
+        }
+      });
       if (!client) return;
       client.from('posts').select('*').limit(60).then(function (postResult) {
         if (postResult.error || !postResult.data) return;

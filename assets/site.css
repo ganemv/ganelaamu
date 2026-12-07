@@ -1329,6 +1329,23 @@ body.sheet-open { overflow: hidden; }
 
 /* Instagram-style shop profile */
 .shop-page { background: var(--bg); color: var(--ink-900); font-family: var(--font-body); }
+.shop-edit-btn {
+  position: fixed;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 50;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--ink-200);
+  color: var(--ink-800);
+  font-size: 20px;
+  box-shadow: var(--shadow-card);
+}
+.shop-edit-btn:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
 .shop-page-main { max-inline-size: 640px; margin: 0 auto; padding: 24px 16px 96px; }
 .shop-profile-head { display: grid; grid-template-columns: 84px 1fr; gap: 20px; align-items: start; }
 .shop-avatar-wrap {
@@ -1753,6 +1770,7 @@ body.sheet-open { overflow: hidden; }
   font-size: 10px;
   font-weight: 650;
   line-height: 1.2;
+  text-decoration: none;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 .bottom-nav-btn svg { width: 21px; height: 21px; }

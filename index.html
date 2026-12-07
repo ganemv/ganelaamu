@@ -104,26 +104,6 @@
     </div>
   </div>
 
-  <!-- TAB 3: MY SHOP -->
-  <div class="tab-panel is-hidden" data-tab-panel="shop">
-    <div class="settings-shell">
-      <section class="shop-hero-card">
-        <span class="shop-hero-icon"><svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>
-        <h2>My shop</h2>
-        <div id="my-shop-empty">
-          <p>Sign in to manage your items, orders and customers.</p>
-          <a class="btn-primary btn-full" href="/login">Sign in to my shop</a>
-        </div>
-        <div id="my-shop-content" class="is-hidden">
-          <p><b id="my-shop-name"></b></p>
-          <p id="my-shop-meta"></p>
-          <a class="btn-primary btn-full" id="my-shop-profile-link" href="/shop/">View my profile</a>
-          <a class="btn-secondary btn-full" href="/open-shop">Edit my shop</a>
-        </div>
-      </section>
-    </div>
-  </div>
-
   
 </main>
 
@@ -161,10 +141,10 @@
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"></path><path d="M4 9.5V20h16V9.5"></path><path d="M9 20v-5h6v5"></path></svg>
     <span>Stores</span>
   </button>
-  <button type="button" class="bottom-nav-btn" data-app-tab="shop">
+  <a class="bottom-nav-btn" id="my-shop-tab" href="/open-shop">
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
     <span>Shop</span>
-  </button>
+  </a>
 </nav>
 
 <!-- Add Story Modal -->
@@ -378,45 +358,30 @@
 </script>
 <script>
   (function () {
-    var empty = document.getElementById('my-shop-empty');
-    var content = document.getElementById('my-shop-content');
-    var nameEl = document.getElementById('my-shop-name');
-    var metaEl = document.getElementById('my-shop-meta');
-    if (!empty || !content) return;
-
-    function renderShop(shop) {
-      if (!shop) return;
-      nameEl.textContent = shop.name || 'My shop';
-      metaEl.textContent = [shop.shopTypeLabel || shop.category, shop.island].filter(Boolean).join(' · ');
-      var profileLink = document.getElementById('my-shop-profile-link');
-      if (profileLink && (shop.slug || shop.id)) {
-        profileLink.href = '/shop/?s=' + encodeURIComponent(shop.slug || shop.id);
+    var tab = document.getElementById('my-shop-tab');
+    if (!tab) return;
+    function pointToShop(shop) {
+      if (shop && (shop.slug || shop.id)) {
+        tab.href = '/shop/?s=' + encodeURIComponent(shop.slug || shop.id);
       }
-      empty.classList.add('is-hidden');
-      content.classList.remove('is-hidden');
     }
-
-    var localShop = null;
     try {
-      localShop = JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null');
+      pointToShop(JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null'));
     } catch (error) {
-      localShop = null;
+      /* ignore */
     }
-    if (localShop) renderShop(localShop);
-
     var client = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
     if (!client) return;
     client.auth.getSession().then(function (result) {
       var session = result.data && result.data.session;
       if (!session) return;
       client.from('shops').select('*').eq('user_id', session.user.id).limit(1).then(function (response) {
-        if (!response.error && response.data && response.data.length) {
-          renderShop(response.data[0]);
-          try {
-            localStorage.setItem('ganelaamu-shop-profile-v1', JSON.stringify(response.data[0]));
-          } catch (error) {
-            /* ignore storage failures */
-          }
+        if (response.error || !response.data || !response.data.length) return;
+        pointToShop(response.data[0]);
+        try {
+          localStorage.setItem('ganelaamu-shop-profile-v1', JSON.stringify(response.data[0]));
+        } catch (error) {
+          /* ignore */
         }
       });
     });
