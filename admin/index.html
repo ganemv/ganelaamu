@@ -13,6 +13,18 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var mode = 'light';
+    try {
+      var saved = localStorage.getItem('ganelaamu-theme');
+      if (saved === 'dark') mode = 'dark';
+    } catch (error) {
+      /* storage may be blocked */
+    }
+    document.documentElement.setAttribute('data-theme', mode);
+  })();
+</script>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -407,11 +419,7 @@
 
 <header class="admin-header">
   <div class="admin-brand">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32" aria-hidden="true">
-<path fill="#FFFFFF" d="M10 62 L10 38 Q10 24 24 24 L30 24 Q34 24 34 28 L34 62 A12 12 0 0 1 10 62 Z"/>
-<path fill="#F4843C" d="M38 62 L38 28 Q38 24 42 24 L58 24 Q62 24 62 28 L62 62 A12 12 0 0 1 38 62 Z"/>
-<path fill="#FFFFFF" d="M66 62 L66 28 Q66 24 70 24 L76 24 Q90 24 90 38 L90 62 A12 12 0 0 1 66 62 Z"/>
-</svg>
+    <img src="/ganelaamu-logo.svg" alt="" width="32" height="32">
     <span>Ganelaamu Admin</span>
     <span class="admin-badge">Full Control</span>
   </div>

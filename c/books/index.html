@@ -13,6 +13,18 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var mode = 'light';
+    try {
+      var saved = localStorage.getItem('ganelaamu-theme');
+      if (saved === 'dark') mode = 'dark';
+    } catch (error) {
+      /* storage may be blocked */
+    }
+    document.documentElement.setAttribute('data-theme', mode);
+  })();
+</script>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

@@ -30,7 +30,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #ffffff;
   --ink-50: #fafafa;
@@ -60,6 +60,8 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px -16px rgba(0, 0, 0, 0.25);
   --shadow-search: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -16px rgba(0, 0, 0, 0.25);
   accent-color: var(--green-500);
+  --brand-gradient: linear-gradient(135deg, #f09458 0%, #e1306c 38%, #833ab4 68%, #0095f6 100%);
+  --brand-blue: #0095f6;
 }
 
 [data-theme="dark"] {
@@ -85,33 +87,6 @@
   --green-700: #4cb3ff;
   --green-800: #0a2540;
   --surface-ring: rgba(255, 255, 255, 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #000000;
-    --surface: #121212;
-    --ink-50: #1a1a1a;
-    --ink-100: #262626;
-    --ink-200: #363636;
-    --ink-300: #4a4a4a;
-    --ink-400: #8e8e8e;
-    --ink-500: #a8a8a8;
-    --ink-600: #c7c7c7;
-    --ink-700: #e0e0e0;
-    --ink-800: #f5f5f5;
-    --ink-900: #ffffff;
-    --green-50: #0d2a44;
-    --green-100: #123a5e;
-    --green-200: #1d5a8f;
-    --green-400: #0095f6;
-    --green-500: #0095f6;
-    --green-600: #1877f2;
-    --green-700: #4cb3ff;
-    --green-800: #0a2540;
-    --surface-ring: rgba(255, 255, 255, 0.08);
-  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -336,7 +311,8 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 14px 14px 30px 30px;
   display: grid;
   place-items: center;
-  background: var(--cat-tile, #e8f0e8);
+  background: var(--cat-t, #e8f0e8);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--brand-blue) 14%, var(--cat-t, #e8f0e8)), var(--cat-t, #e8f0e8));
   box-shadow: 0 6px 14px -9px rgba(10, 100, 53, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(22, 24, 29, 0.05);
 }
 .cat-glyph { width: 30px; height: 30px; }
@@ -850,7 +826,7 @@ h1, h2, h3, p { margin: 0; }
   justify-content: center;
   gap: 8px;
   border-radius: 14px;
-  background: var(--green-600);
+  background: var(--brand-blue);
   color: #fff;
   font-size: 15.5px;
   font-weight: 800;
@@ -1239,6 +1215,7 @@ body.sheet-open { overflow: hidden; }
   color: var(--ink-500);
 }
 .settings-legal a:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
+.settings-account-actions { display: grid; gap: 8px; margin-block-start: 8px; }
 
 .settings-menu {
   position: fixed;
@@ -1370,7 +1347,7 @@ body.sheet-open { overflow: hidden; }
 .shop-highlights::-webkit-scrollbar { display: none; }
 .highlight-ring {
   flex: 0 0 auto; inline-size: 68px; block-size: 68px; border-radius: 50%;
-  padding: 3px; border: 2px solid var(--ink-200); display: grid; place-items: center;
+  padding: 3px; border: 2px solid var(--brand-blue); display: grid; place-items: center;
   overflow: hidden; color: var(--green-500); font-weight: 800;
 }
 .highlight-ring img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
@@ -1432,11 +1409,13 @@ body.sheet-open { overflow: hidden; }
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
-  background: linear-gradient(90deg, #f09458, #e1306c, #833ab4, #0095f6);
+  background: var(--brand-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+.login-logo { display: block; margin: 0 auto 12px; border-radius: 16px; box-shadow: 0 8px 24px -10px rgba(131, 58, 180, 0.6); }
+.admin-brand img { width: 32px; height: 32px; border-radius: 10px; }
 .login-tagline { margin-block-start: 8px; font-size: 13px; color: var(--ink-500); }
 .login-page .login-card-wrap { margin: 0; padding: 0; }
 .login-page .login-card {
@@ -1452,12 +1431,12 @@ body.sheet-open { overflow: hidden; }
   block-size: 44px;
   margin-block-start: 24px;
   border-radius: 8px;
-  background: var(--green-600);
+  background: var(--brand-blue);
   color: #fff;
   font-size: 14px;
   font-weight: 700;
 }
-.login-page .btn-google:hover { background: var(--green-700); }
+.login-page .btn-google:hover { background: var(--green-600); }
 .login-note { margin-block-start: 16px; font-size: 12px; color: var(--ink-500); text-align: center; }
 .login-page .login-footer { margin-block-start: 20px; }
 .login-page .login-foot-line { justify-content: center; }
@@ -1840,7 +1819,7 @@ body.sheet-open { overflow: hidden; }
   block-size: 66px;
   padding: 3px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--orange-400), #12a150);
+  background: var(--brand-gradient);
   display: grid;
   place-items: center;
 }

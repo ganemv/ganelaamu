@@ -6,20 +6,8 @@
 
   /* ---------------------------------------------------------------- theme */
 
-  try {
-    var savedTheme = localStorage.getItem('ganelaamu-theme');
-    if (savedTheme === 'dark') root.setAttribute('data-theme', 'dark');
-    else if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
-  } catch (error) {
-    /* storage can be blocked */
-  }
-
-  var prefersDark = function () {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  };
   var isDark = function () {
-    var chosen = root.getAttribute('data-theme');
-    return chosen === 'dark' || ((!chosen || chosen === 'auto') && prefersDark());
+    return root.getAttribute('data-theme') === 'dark';
   };
   var syncThemeButtons = function () {
     var dark = isDark();
@@ -33,20 +21,16 @@
   doc.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
     button.addEventListener('click', function () {
       var dark = isDark();
-      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      var mode = dark ? 'light' : 'dark';
+      root.setAttribute('data-theme', mode);
       try {
-        localStorage.setItem('ganelaamu-theme', dark ? 'light' : 'dark');
+        localStorage.setItem('ganelaamu-theme', mode);
       } catch (error) {
         /* ignore */
       }
       syncThemeButtons();
     });
   });
-
-  if (window.matchMedia) {
-    var themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    if (themeQuery.addEventListener) themeQuery.addEventListener('change', syncThemeButtons);
-  }
 
   /* ---------------------------------------------------------------- settings menu */
 
