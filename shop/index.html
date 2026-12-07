@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Shop · Ganelaamu</title>
+<meta name="description" content="A seller profile on Ganelaamu.">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (function () {
+    var path = location.pathname.replace(/\/$/, '');
+    if (path === '/login' || path === '/profile-setup') return;
+    var client = window.supabase && window.supabase.createClient(
+      'https://okapvupozbtrbaeqgqof.supabase.co',
+      'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
+    );
+    if (!client) return;
+    client.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      if (path === '/admin') return;
+      try {
+        if (localStorage.getItem('ganelaamu-profile-v1')) return;
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      client.from('profiles').select('id').eq('id', session.user.id).maybeSingle().then(function (response) {
+        if (response && !response.error && response.data) return;
+        window.location.replace('/profile-setup');
+      });
+    });
+  })();
+</script>
+</head>
+<body class="shop-page">
+<main class="page shop-page-main">
+  <header class="shop-profile-head" id="shop-profile-head">
+    <div class="shop-avatar-wrap">
+      <img id="shop-avatar" alt="" hidden>
+      <span id="shop-avatar-fallback">—</span>
+    </div>
+    <div class="shop-profile-info">
+      <h1 id="shop-name">Loading shop…</h1>
+      <p id="shop-location"></p>
+      <p id="shop-description"></p>
+      <div class="shop-stats">
+        <span><b id="stat-posts">0</b> posts</span>
+        <span><b id="stat-highlights">0</b> highlights</span>
+      </div>
+      <div class="shop-contact" id="shop-contact"></div>
+    </div>
+  </header>
+  <section class="shop-highlights" id="shop-highlights" aria-label="Story highlights"></section>
+  <section class="shop-posts" aria-label="Shop posts">
+    <div class="shop-post-grid" id="shop-post-grid"></div>
+    <p id="shop-empty" class="shop-empty is-hidden">No posts yet.</p>
+  </section>
+</main>
+<div class="post-viewer is-hidden" id="shop-post-viewer" role="dialog" aria-modal="true" aria-label="Post">
+  <div class="post-viewer-backdrop" data-post-close></div>
+  <div class="post-viewer-card">
+    <div class="post-viewer-head">
+      <span id="post-viewer-shop"></span>
+      <button type="button" data-post-close aria-label="Close post">×</button>
+    </div>
+    <img id="post-viewer-image" alt="" hidden>
+    <p id="post-viewer-caption"></p>
+    <div class="post-viewer-actions" id="post-viewer-actions"></div>
+  </div>
+</div>
+<script>
+  (function () {
+    var client = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    var slug = new URLSearchParams(location.search).get('s') || location.hash.replace(/^#/, '');
+    var shop = null;
+    var posts = [];
+
+    function pick(row, keys) {
+      for (var i = 0; i < keys.length; i++) {
+        if (row && row[keys[i]]) return row[keys[i]];
+      }
+      return '';
+    }
+    function showAvatar(url, name) {
+      var img = document.getElementById('shop-avatar');
+      var fallback = document.getElementById('shop-avatar-fallback');
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+        fallback.hidden = true;
+      } else {
+        fallback.textContent = String(name || '?').trim().slice(0, 2).toUpperCase();
+        fallback.hidden = false;
+        img.hidden = true;
+      }
+    }
+    function renderShop() {
+      if (!shop) return;
+      var name = pick(shop, ['name', 'title', 'shop_name']);
+      document.title = name + ' · Ganelaamu';
+      document.getElementById('shop-name').textContent = name || 'Shop';
+      document.getElementById('shop-location').textContent = pick(shop, ['address', 'island', 'location', 'town']);
+      document.getElementById('shop-description').textContent = pick(shop, ['description', 'bio', 'about']);
+      showAvatar(pick(shop, ['logo_url', 'logo', 'image_url', 'avatar']), name);
+      var contact = document.getElementById('shop-contact');
+      contact.innerHTML = '';
+      var wa = pick(shop, ['whatsapp_number', 'whatsapp', 'phone', 'contact']);
+      var viber = pick(shop, ['viber_number', 'viber']);
+      if (wa) {
+        var a = document.createElement('a');
+        a.href = 'https://wa.me/' + String(wa).replace(/[^\d]/g, '');
+        a.textContent = 'Message on WhatsApp';
+        contact.appendChild(a);
+      }
+      if (viber) {
+        var b = document.createElement('a');
+        b.href = 'viber://chat?number=' + encodeURIComponent(String(viber).replace(/[^\d]/g, ''));
+        b.textContent = 'Message on Viber';
+        contact.appendChild(b);
+      }
+    }
+    function renderPosts() {
+      var grid = document.getElementById('shop-post-grid');
+      grid.innerHTML = '';
+      document.getElementById('stat-posts').textContent = String(posts.length);
+      document.getElementById('shop-empty').classList.toggle('is-hidden', posts.length > 0);
+      posts.forEach(function (post) {
+        var image = pick(post, ['image', 'image_url', 'photo', 'logo_url']);
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'shop-post-tile';
+        button.setAttribute('aria-label', pick(post, ['item_name', 'caption', 'title']) || 'View post');
+        button.innerHTML = image
+          ? '<img src="' + image + '" alt="" loading="lazy">'
+          : '<span>' + (pick(post, ['item_name', 'caption', 'title']) || 'Post').slice(0, 40) + '</span>';
+        button.addEventListener('click', function () { openPost(post); });
+        grid.appendChild(button);
+      });
+    }
+    function openPost(post) {
+      var viewer = document.getElementById('shop-post-viewer');
+      var image = document.getElementById('post-viewer-image');
+      var src = pick(post, ['image', 'image_url', 'photo']);
+      if (src) { image.src = src; image.hidden = false; } else { image.hidden = true; }
+      document.getElementById('post-viewer-shop').textContent = pick(shop, ['name', 'title', 'shop_name']) || 'Shop';
+      document.getElementById('post-viewer-caption').textContent = pick(post, ['caption', 'item_name', 'title']);
+      var actions = document.getElementById('post-viewer-actions');
+      actions.innerHTML = '';
+      var wa = pick(shop, ['whatsapp_number', 'whatsapp', 'phone', 'contact']);
+      if (wa) {
+        var a = document.createElement('a');
+        a.className = 'btn-primary btn-full';
+        a.href = 'https://wa.me/' + String(wa).replace(/[^\d]/g, '');
+        a.textContent = 'Buy on WhatsApp';
+        actions.appendChild(a);
+      }
+      viewer.classList.remove('is-hidden');
+    }
+    function closePost() {
+      document.getElementById('shop-post-viewer').classList.add('is-hidden');
+    }
+    document.querySelectorAll('[data-post-close]').forEach(function (node) {
+      node.addEventListener('click', closePost);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closePost();
+    });
+
+    function loadLocal() {
+      try {
+        var saved = JSON.parse(localStorage.getItem('ganelaamu-shop-profile-v1') || 'null');
+        if (saved && (!slug || saved.slug === slug || saved.id === slug)) shop = saved;
+        var savedPosts = JSON.parse(localStorage.getItem('ganelaamu-social-posts-v1') || '[]');
+        posts = savedPosts.filter(function (post) {
+          return !shop || post.storeSlug === shop.slug || post.user_id === shop.user_id || post.store_name === shop.name;
+        });
+      } catch (error) {
+        /* ignore */
+      }
+      renderShop();
+      renderPosts();
+    }
+
+    if (!client || !slug) {
+      loadLocal();
+      return;
+    }
+    client.from('shops').select('*').eq('slug', slug).limit(1).then(function (result) {
+      var row = result.data && result.data[0];
+      if (row) shop = row;
+      loadLocal();
+      if (!client) return;
+      client.from('posts').select('*').limit(60).then(function (postResult) {
+        if (postResult.error || !postResult.data) return;
+        posts = postResult.data.filter(function (post) {
+          return post.store_slug === slug || post.shop_slug === slug || post.storeSlug === slug ||
+            (shop && (post.user_id === shop.user_id || post.owner_id === shop.owner_id || post.store_name === shop.name));
+        });
+        renderPosts();
+        var highlights = posts.filter(function (post) { return post.premium === true || post.is_premium === true; });
+        var box = document.getElementById('shop-highlights');
+        document.getElementById('stat-highlights').textContent = String(highlights.length);
+        box.innerHTML = highlights.map(function (post) {
+          var image = pick(post, ['image', 'image_url', 'photo']);
+          return '<span class="highlight-ring">' + (image ? '<img src="' + image + '" alt="" loading="lazy">' : '★') + '</span>';
+        }).join('');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

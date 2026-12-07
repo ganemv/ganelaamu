@@ -257,6 +257,21 @@
     syncPremiumStories(doc.documentElement.getAttribute('data-premium') === 'true');
   });
 
+  doc.addEventListener('shops-loaded', function (event) {
+    var grid = doc.getElementById('stores-profile-grid');
+    if (!grid) return;
+    var shops = (event.detail && event.detail.shops) || [];
+    grid.innerHTML = shops.map(function (shop) {
+      var name = shop.name || shop.title || 'Shop';
+      var slug = shop.slug || shop.id || '';
+      var logo = shop.logo_url || shop.logo || shop.image_url || '';
+      return '<a class="store-profile-card" href="/shop/?s=' + encodeURIComponent(slug) + '">' +
+        '<span class="store-profile-avatar">' + (logo ? '<img src="' + escapeAttr(logo) + '" alt="" loading="lazy">' : escapeHtml(name.slice(0, 2).toUpperCase())) + '</span>' +
+        '<span>' + escapeHtml(name) + '</span>' +
+        '</a>';
+    }).join('');
+  });
+
   /* ---------------------------------------------------------------- search hint */
 
   var searchLabels = doc.querySelectorAll('[data-search-label]');
