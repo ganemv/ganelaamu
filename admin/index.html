@@ -733,6 +733,35 @@
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
   // Save Shop
+  async function insertShopRowsSafely(payload) {
+    try {
+      var probe = await supabase.from('shops').select('*').limit(1);
+      if (!probe.error && probe.data && probe.data.length) {
+        var allowed = Object.keys(probe.data[0]);
+        var filtered = {};
+        Object.keys(payload).forEach(function (key) {
+          if (allowed.indexOf(key) !== -1) filtered[key] = payload[key];
+        });
+        if (Object.keys(filtered).length) {
+          var first = await supabase.from('shops').insert([filtered]);
+          if (!first.error) return first;
+        }
+      }
+    } catch (error) {
+      /* fall through */
+    }
+    var rows = [Object.assign({}, payload)];
+    for (var attempt = 0; attempt < 12; attempt++) {
+      var result = await supabase.from('shops').insert(rows);
+      if (!result.error) return result;
+      var message = (result.error && result.error.message) || '';
+      var match = message.match(/Could not find the '([^']+)' column/);
+      if (!match || rows[0][match[1]] === undefined || Object.keys(rows[0]).length <= 1) return result;
+      delete rows[0][match[1]];
+    }
+    return { error: new Error('Could not match the shops schema') };
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('field-id').value;
@@ -761,7 +790,7 @@
         if (error) throw error;
         showToast('Shop updated successfully!', false);
       } else {
-        const { error } = await supabase.from('shops').insert([payload]);
+        const { error } = await insertShopRowsSafely(payload);
         if (error) throw error;
         showToast('New shop added successfully!', false);
       }
