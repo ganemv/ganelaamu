@@ -9,12 +9,20 @@
   try {
     var savedTheme = localStorage.getItem('ganelaamu-theme');
     if (savedTheme === 'dark') root.setAttribute('data-theme', 'dark');
+    else if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
   } catch (error) {
     /* storage can be blocked */
   }
 
+  var prefersDark = function () {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  var isDark = function () {
+    var chosen = root.getAttribute('data-theme');
+    return chosen === 'dark' || ((!chosen || chosen === 'auto') && prefersDark());
+  };
   var syncThemeButtons = function () {
-    var dark = root.getAttribute('data-theme') === 'dark';
+    var dark = isDark();
     doc.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
       button.setAttribute('aria-pressed', dark ? 'true' : 'false');
       button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -24,9 +32,8 @@
 
   doc.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
     button.addEventListener('click', function () {
-      var dark = root.getAttribute('data-theme') === 'dark';
-      if (dark) root.removeAttribute('data-theme');
-      else root.setAttribute('data-theme', 'dark');
+      var dark = isDark();
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
       try {
         localStorage.setItem('ganelaamu-theme', dark ? 'light' : 'dark');
       } catch (error) {
@@ -35,6 +42,11 @@
       syncThemeButtons();
     });
   });
+
+  if (window.matchMedia) {
+    var themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (themeQuery.addEventListener) themeQuery.addEventListener('change', syncThemeButtons);
+  }
 
   /* ---------------------------------------------------------------- settings menu */
 

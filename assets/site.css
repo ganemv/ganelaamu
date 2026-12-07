@@ -30,52 +30,88 @@
 }
 
 :root {
-  --bg: #f6f7f4;
+  color-scheme: light dark;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --ink-50: #f7f9fb;
-  --ink-100: #f1f4f7;
-  --ink-200: #e4e8ed;
-  --ink-300: #cdd2d9;
-  --ink-400: #6b7280;
-  --ink-500: #686d76;
-  --ink-600: #5c616b;
-  --ink-700: #41454e;
-  --ink-800: #2a2d34;
-  --ink-900: #16181d;
-  --green-50: #e9f9f0;
-  --green-100: #c6f0d8;
-  --green-200: #9ce3bc;
-  --green-400: #27b66e;
-  --green-500: #12a150;
-  --green-600: #0e8443;
-  --green-700: #0a6435;
-  --green-800: #084e2a;
-  --orange-400: #f4843c;
-  --warning: #f5a524;
+  --ink-50: #fafafa;
+  --ink-100: #f5f5f5;
+  --ink-200: #dbdbdb;
+  --ink-300: #c7c7c7;
+  --ink-400: #8e8e8e;
+  --ink-500: #737373;
+  --ink-600: #5a5a5a;
+  --ink-700: #3d3d3d;
+  --ink-800: #262626;
+  --ink-900: #000000;
+  --green-50: #eff7ff;
+  --green-100: #d9edff;
+  --green-200: #b3dcff;
+  --green-400: #4cb3ff;
+  --green-500: #0095f6;
+  --green-600: #1877f2;
+  --green-700: #0b5fbd;
+  --green-800: #0a4f9e;
+  --orange-400: #f09458;
+  --warning: #ffb02e;
   --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --cat-t: #e8f0e8;
   --cat-d: #0a6435;
-  --shadow-card: 0 10px 24px -20px rgba(22, 32, 27, 0.45);
-  --shadow-search: 0 14px 30px -18px rgba(11, 74, 42, 0.55), 0 2px 4px -2px rgba(22, 32, 27, 0.1);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px -16px rgba(0, 0, 0, 0.25);
+  --shadow-search: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -16px rgba(0, 0, 0, 0.25);
+  accent-color: var(--green-500);
 }
 
 [data-theme="dark"] {
-  --bg: #101612;
-  --surface: #18201b;
-  --ink-50: #1b241f;
-  --ink-100: #202a24;
-  --ink-200: #2c3831;
-  --ink-300: #3d4a43;
-  --ink-400: #8d968f;
-  --ink-500: #a4ada6;
-  --ink-600: #bcc4be;
-  --ink-700: #d3dad5;
-  --ink-800: #e7ece9;
-  --ink-900: #f4f7f5;
-  --green-50: #163222;
-  --green-100: #1f4931;
-  --surface-ring: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #121212;
+  --ink-50: #1a1a1a;
+  --ink-100: #262626;
+  --ink-200: #363636;
+  --ink-300: #4a4a4a;
+  --ink-400: #8e8e8e;
+  --ink-500: #a8a8a8;
+  --ink-600: #c7c7c7;
+  --ink-700: #e0e0e0;
+  --ink-800: #f5f5f5;
+  --ink-900: #ffffff;
+  --green-50: #0d2a44;
+  --green-100: #123a5e;
+  --green-200: #1d5a8f;
+  --green-400: #0095f6;
+  --green-500: #0095f6;
+  --green-600: #1877f2;
+  --green-700: #4cb3ff;
+  --green-800: #0a2540;
+  --surface-ring: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #121212;
+    --ink-50: #1a1a1a;
+    --ink-100: #262626;
+    --ink-200: #363636;
+    --ink-300: #4a4a4a;
+    --ink-400: #8e8e8e;
+    --ink-500: #a8a8a8;
+    --ink-600: #c7c7c7;
+    --ink-700: #e0e0e0;
+    --ink-800: #f5f5f5;
+    --ink-900: #ffffff;
+    --green-50: #0d2a44;
+    --green-100: #123a5e;
+    --green-200: #1d5a8f;
+    --green-400: #0095f6;
+    --green-500: #0095f6;
+    --green-600: #1877f2;
+    --green-700: #4cb3ff;
+    --green-800: #0a2540;
+    --surface-ring: rgba(255, 255, 255, 0.08);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1286,6 +1322,67 @@ body.sheet-open { overflow: hidden; }
 .onboard-status.is-error { color: #dc2626; }
 .onboard-back { margin-block-start: 16px; font-size: 13px; }
 .onboard-back a { color: var(--green-600); font-weight: 700; }
+
+/* Instagram-style login */
+.login-page { background: var(--bg); }
+.login-page .login-main {
+  min-block-size: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 16px;
+  background: var(--bg);
+}
+.login-page .login-column { inline-size: 100%; max-inline-size: 400px; }
+.login-page .login-header {
+  min-block-size: 0;
+  padding: 0;
+  margin-block-end: 24px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  -webkit-mask: none;
+  mask: none;
+  text-align: center;
+}
+.login-page .grain-lines { display: none; }
+.login-brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  background: linear-gradient(90deg, #f09458, #e1306c, #833ab4, #0095f6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.login-tagline { margin-block-start: 8px; font-size: 13px; color: var(--ink-500); }
+.login-page .login-card-wrap { margin: 0; padding: 0; }
+.login-page .login-card {
+  padding: 28px 24px;
+  border: 1px solid var(--ink-200);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.login-page .login-card h1 { font-size: 20px; text-align: center; }
+.login-page .login-sub { margin-block-start: 6px; text-align: center; }
+.login-page .btn-google {
+  block-size: 44px;
+  margin-block-start: 24px;
+  border-radius: 8px;
+  background: var(--green-600);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.login-page .btn-google:hover { background: var(--green-700); }
+.login-note { margin-block-start: 16px; font-size: 12px; color: var(--ink-500); text-align: center; }
+.login-page .login-footer { margin-block-start: 20px; }
+.login-page .login-foot-line { justify-content: center; }
+.login-page .login-back { margin-block-start: 10px; text-align: center; }
+.login-page .login-back a { color: var(--green-600); font-weight: 600; }
 .shop-hero-card {
   display: flex;
   flex-direction: column;
