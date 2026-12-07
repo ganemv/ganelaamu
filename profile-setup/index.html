@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Set up your profile · Ganelaamu</title>
+<meta name="description" content="Complete your profile after signing in.">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (function () {
+    var path = location.pathname.replace(/\/$/, '');
+    if (path === '/login' || path === '/profile-setup') return;
+    var client = window.supabase && window.supabase.createClient(
+      'https://okapvupozbtrbaeqgqof.supabase.co',
+      'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
+    );
+    if (!client) return;
+    client.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      if (path === '/admin') return;
+      try {
+        if (localStorage.getItem('ganelaamu-profile-v1')) return;
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      client.from('profiles').select('id').eq('id', session.user.id).maybeSingle().then(function (response) {
+        if (response && !response.error && response.data) return;
+        window.location.replace('/profile-setup');
+      });
+    });
+  })();
+</script>
+</head>
+<body class="onboard-page">
+<main class="onboard-shell">
+  <header class="onboard-header">
+    <h1>Set up your profile</h1>
+    <p id="setup-email">Finish your account so you can use Ganelaamu.</p>
+  </header>
+  <section class="onboard-step">
+    <form id="profile-setup-form" method="post">
+      <div class="field">
+        <label for="profile-name">Full name *</label>
+        <input id="profile-name" type="text" name="name" autocomplete="name" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="profile-birthdate">Birthdate *</label>
+        <input id="profile-birthdate" type="date" name="birthdate" required>
+      </div>
+      <div class="field">
+        <label for="profile-phone">Phone number *</label>
+        <p class="field-hint" id="profile-phone-hint">A WhatsApp or Viber number buyers can reach.</p>
+        <input id="profile-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="profile-phone-hint" required>
+      </div>
+      <div class="field">
+        <label for="profile-island">Island</label>
+        <select id="profile-island" name="island">
+          <option value="">Choose an island</option>
+          <option value="Hithadhoo">Hithadhoo</option><option value="Kunahandhoo">Kunahandhoo</option><option value="Maamendhoo">Maamendhoo</option><option value="Maavah">Maavah</option><option value="Fonadhoo">Fonadhoo</option><option value="Gan">Gan</option><option value="Maabaidhoo">Maabaidhoo</option><option value="Mundoo">Mundoo</option><option value="Dhanbidhoo">Dhanbidhoo</option><option value="Isdhoo">Isdhoo</option><option value="Kalaidhoo">Kalaidhoo</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full" id="profile-save-btn">Save profile</button>
+    </form>
+  </section>
+  <p id="profile-status" role="status" aria-live="polite" class="onboard-status"></p>
+</main>
+<script>
+  (function () {
+    var client = window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    var status = document.getElementById('profile-status');
+    function announce(message, isError) {
+      status.textContent = message;
+      status.classList.toggle('is-error', Boolean(isError));
+    }
+    client.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      var meta = session.user.user_metadata || {};
+      document.getElementById('setup-email').textContent = 'Signed in as ' + (session.user.email || 'your Google account') + '. Complete your profile to continue.';
+      document.getElementById('profile-name').value = meta.full_name || meta.name || '';
+      document.getElementById('profile-phone').value = session.user.phone || '';
+    });
+
+    document.getElementById('profile-setup-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      var button = document.getElementById('profile-save-btn');
+      button.disabled = true;
+      button.textContent = 'Saving...';
+      var profile = {
+        full_name: document.getElementById('profile-name').value.trim(),
+        birthdate: document.getElementById('profile-birthdate').value,
+        phone: document.getElementById('profile-phone').value.trim(),
+        island: document.getElementById('profile-island').value,
+        complete: true
+      };
+      try {
+        var sessionResult = await client.auth.getSession();
+        var session = sessionResult.data && sessionResult.data.session;
+        if (session) {
+          profile.id = session.user.id;
+          profile.email = session.user.email || '';
+          await client.from('profiles').upsert(profile);
+        }
+      } catch (error) {
+        announce('Profile saved on this device. Cloud sync failed: ' + error.message, true);
+      }
+      try {
+        localStorage.setItem('ganelaamu-profile-v1', JSON.stringify(profile));
+      } catch (error) {
+        /* ignore */
+      }
+      window.location.replace('/');
+    });
+  })();
+</script>
+</body>
+</html>

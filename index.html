@@ -17,14 +17,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   (function () {
-    if (location.pathname.replace(/\/$/, '') === '/login') return;
+    var path = location.pathname.replace(/\/$/, '');
+    if (path === '/login' || path === '/profile-setup') return;
     var client = window.supabase && window.supabase.createClient(
       'https://okapvupozbtrbaeqgqof.supabase.co',
       'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
     );
     if (!client) return;
     client.auth.getSession().then(function (result) {
-      if (!result.data || !result.data.session) window.location.replace('/login');
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      if (path === '/admin') return;
+      try {
+        if (localStorage.getItem('ganelaamu-profile-v1')) return;
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      client.from('profiles').select('id').eq('id', session.user.id).maybeSingle().then(function (response) {
+        if (response && !response.error && response.data) return;
+        window.location.replace('/profile-setup');
+      });
     });
   })();
 </script>
@@ -395,6 +410,28 @@
           }
         }
       });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var client = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
+    if (!client) return;
+    client.from('posts').select('*').limit(60).then(function (response) {
+      if (response.error || !response.data) return;
+      var stories = response.data.filter(function (post) {
+        return post.premium === true || post.is_premium === true || (post.profiles && post.profiles.premium === true);
+      }).map(function (post, index) {
+        return {
+          id: 'post-' + post.id,
+          name: post.store_name || post.author_name || 'Premium seller',
+          avatar: post.store_logo || null,
+          image: post.image || post.image_url || null,
+          caption: post.item_name || post.caption || '',
+          island: post.island || ''
+        };
+      });
+      document.dispatchEvent(new CustomEvent('stories-loaded', { detail: { stories: stories } }));
     });
   })();
 </script>

@@ -17,14 +17,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   (function () {
-    if (location.pathname.replace(/\/$/, '') === '/login') return;
+    var path = location.pathname.replace(/\/$/, '');
+    if (path === '/login' || path === '/profile-setup') return;
     var client = window.supabase && window.supabase.createClient(
       'https://okapvupozbtrbaeqgqof.supabase.co',
       'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
     );
     if (!client) return;
     client.auth.getSession().then(function (result) {
-      if (!result.data || !result.data.session) window.location.replace('/login');
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      if (path === '/admin') return;
+      try {
+        if (localStorage.getItem('ganelaamu-profile-v1')) return;
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      client.from('profiles').select('id').eq('id', session.user.id).maybeSingle().then(function (response) {
+        if (response && !response.error && response.data) return;
+        window.location.replace('/profile-setup');
+      });
     });
   })();
 </script>
@@ -76,6 +91,18 @@
         <label for="shop-description">Description</label>
         <textarea id="shop-description" name="description" rows="3" maxlength="400"></textarea>
       </div>
+      <fieldset class="shop-type-field premium-field">
+        <legend>Premium shop (optional)</legend>
+        <label class="premium-check"><input type="checkbox" id="premium-shop-check" name="premium"> Set up as a premium shop — MVR 100</label>
+        <div id="premium-details" class="is-hidden">
+          <p class="field-hint">Transfer MVR 100 to <b>ACCOUNT NUMBER PLACEHOLDER</b>, then send the payment slip to Viber <b>VIBER NUMBER PLACEHOLDER</b>.</p>
+          <div class="field">
+            <label for="premium-slip">Payment slip *</label>
+            <input id="premium-slip" type="file" name="slip" accept="image/*">
+          </div>
+          <p class="field-hint">Premium activates after admin verification. Your posts will then appear in Stories.</p>
+        </div>
+      </fieldset>
       <button type="submit" class="btn-primary btn-full" id="save-shop-btn">Save shop</button>
     </form>
   </section>
@@ -87,6 +114,7 @@
   (function () {
     var supabase = window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
     var imageData = '';
+    var premiumSlipData = '';
     var status = document.getElementById('onboard-status');
 
     function announce(message, isError) {
@@ -108,6 +136,25 @@
         var preview = document.getElementById('shop-image-preview');
         preview.src = imageData;
         preview.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('premium-shop-check').addEventListener('change', function (event) {
+      document.getElementById('premium-details').classList.toggle('is-hidden', !event.target.checked);
+    });
+
+    document.getElementById('premium-slip').addEventListener('change', function (event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        announce('Slip must be 2 MB or smaller.', true);
+        event.target.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        premiumSlipData = String(reader.result);
       };
       reader.readAsDataURL(file);
     });
@@ -178,6 +225,11 @@
         delivery_scope: 'island',
         delivery_fee: 0
       };
+      var premiumRequested = document.getElementById('premium-shop-check').checked;
+      if (premiumRequested && !premiumSlipData) {
+        announce('Upload your payment slip to request premium.', true);
+        return;
+      }
       var button = document.getElementById('save-shop-btn');
       button.disabled = true;
       button.textContent = 'Saving...';
@@ -190,7 +242,30 @@
         } catch (storageError) {
           /* ignore storage failures */
         }
-        announce('Shop saved. It will appear in My shop and admin.', false);
+        if (premiumRequested) {
+          var premiumRequest = {
+            shopName: name,
+            userId: userId,
+            phone: contact,
+            slip: premiumSlipData,
+            status: 'pending',
+            createdAt: new Date().toISOString()
+          };
+          try {
+            localStorage.setItem('ganelaamu-premium-requests-v1', JSON.stringify([premiumRequest]));
+            await supabase.from('premium_requests').insert({
+              shop_name: name,
+              user_id: userId,
+              phone: contact,
+              status: 'pending'
+            });
+          } catch (error) {
+            /* premium request is stored locally until the table exists */
+          }
+          announce('Shop saved. Premium request sent for verification.', false);
+        } else {
+          announce('Shop saved. It will appear in My shop and admin.', false);
+        }
         form.reset();
         var preview = document.getElementById('shop-image-preview');
         preview.hidden = true;

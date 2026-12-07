@@ -1322,6 +1322,10 @@ body.sheet-open { overflow: hidden; }
 .onboard-status.is-error { color: #dc2626; }
 .onboard-back { margin-block-start: 16px; font-size: 13px; }
 .onboard-back a { color: var(--green-600); font-weight: 700; }
+.premium-field { border: 1px solid var(--ink-200) !important; border-radius: 12px; padding: 12px !important; }
+.premium-check { display: flex !important; align-items: center; gap: 8px; min-block-size: 44px; font-weight: 600; }
+.premium-check input { accent-color: var(--green-500); }
+#premium-details { margin-block-start: 10px; }
 
 /* Instagram-style login */
 .login-page { background: var(--bg); }

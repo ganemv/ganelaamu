@@ -247,6 +247,16 @@
     });
   }
 
+  doc.addEventListener('stories-loaded', function (event) {
+    var incoming = (event.detail && event.detail.stories) || [];
+    if (!incoming.length) return;
+    var scroll = doc.querySelector('.stories-scroll');
+    if (scroll) scroll.querySelectorAll('[data-story]').forEach(function (node) { node.remove(); });
+    storyList = incoming.concat(storyList.filter(function (story) { return String(story.id).indexOf('story-') === 0; }));
+    storyList.forEach(addStoryTile);
+    syncPremiumStories(doc.documentElement.getAttribute('data-premium') === 'true');
+  });
+
   /* ---------------------------------------------------------------- search hint */
 
   var searchLabels = doc.querySelectorAll('[data-search-label]');

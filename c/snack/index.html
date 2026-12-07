@@ -17,14 +17,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   (function () {
-    if (location.pathname.replace(/\/$/, '') === '/login') return;
+    var path = location.pathname.replace(/\/$/, '');
+    if (path === '/login' || path === '/profile-setup') return;
     var client = window.supabase && window.supabase.createClient(
       'https://okapvupozbtrbaeqgqof.supabase.co',
       'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__'
     );
     if (!client) return;
     client.auth.getSession().then(function (result) {
-      if (!result.data || !result.data.session) window.location.replace('/login');
+      var session = result.data && result.data.session;
+      if (!session) {
+        window.location.replace('/login');
+        return;
+      }
+      if (path === '/admin') return;
+      try {
+        if (localStorage.getItem('ganelaamu-profile-v1')) return;
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      client.from('profiles').select('id').eq('id', session.user.id).maybeSingle().then(function (response) {
+        if (response && !response.error && response.data) return;
+        window.location.replace('/profile-setup');
+      });
     });
   })();
 </script>
