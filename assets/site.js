@@ -760,6 +760,10 @@
   if (feedList && feedSeedEl) {
     var POSTS_STORAGE_KEY = 'ganelaamu-social-posts-v1';
     var PROFILE_STORAGE_KEY = 'ganelaamu-seller-defaults-v1';
+    var INTERACTIONS_KEY = 'ganelaamu-interactions-v1';
+    var INQUIRIES_KEY = 'ganelaamu-inquiries-v1';
+    var NOTIFICATIONS_KEY = 'ganelaamu-notifications-v1';
+    var supaClient = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
     var activeTab = 'home';
     var activeFeedCat = 'all';
     var feedFilterGroups = {
@@ -771,6 +775,224 @@
     };
     var uploadedImageDataUrl = '';
 
+    function loadStoreMap(key, fallback) {
+      try {
+        var value = JSON.parse(localStorage.getItem(key));
+        return value && typeof value === 'object' ? value : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+    function saveStoreMap(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        /* storage may be full */
+      }
+    }
+    function countWords(text) {
+      return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    }
+    function findPost(id) {
+      var list = loadUserPosts();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      for (var j = 0; j < seedPosts.length; j++) if (seedPosts[j].id === id) return seedPosts[j];
+      return null;
+    }
+    function updateCommentCount() {
+      var input = doc.getElementById('comment-text');
+      var counter = doc.getElementById('comment-word-count');
+      if (!input || !counter) return;
+      var count = countWords(input.value);
+      counter.textContent = count + ' / 15 words';
+      counter.classList.toggle('is-error', count > 15);
+    }
+    function submitComment() {
+      if (!commentPostId) return;
+      var input = doc.getElementById('comment-text');
+      var text = input ? input.value.trim() : '';
+      var count = countWords(text);
+      if (!count || count > 15) {
+        showSocialToast('Comments must be 1–15 words.', true);
+        return;
+      }
+      if (!interactions[commentPostId]) interactions[commentPostId] = {};
+      if (!interactions[commentPostId].comments) interactions[commentPostId].comments = [];
+      interactions[commentPostId].comments.push({ text: text, author: 'You', createdAt: Date.now() });
+      saveStoreMap(INTERACTIONS_KEY, interactions);
+      closeModal('comment-modal');
+      renderFeed();
+      showSocialToast('Comment added.', false);
+      notify('New comment', text);
+    }
+    function repostPost(id) {
+      if (!isPremiumUser) {
+        showSocialToast('Reposting is for premium shops.', true);
+        return;
+      }
+      if (!canPublish()) return;
+      var original = findPost(id);
+      if (!original) return;
+      var now = Date.now();
+      var copy = Object.assign({}, original, {
+        id: 'post-' + now,
+        createdAt: now,
+        expiresAt: original.expiresAt ? now + (original.expiresAt - original.createdAt) : null,
+        isRepost: true,
+        repostOf: id,
+        likes: 0,
+        shares: 0
+      });
+      var list = loadUserPosts();
+      list.unshift(copy);
+      saveUserPosts(list);
+      if (!interactions[id]) interactions[id] = {};
+      interactions[id].reposted = true;
+      saveStoreMap(INTERACTIONS_KEY, interactions);
+      renderFeed();
+      showSocialToast('Reposted — your item is back at the top.', false);
+      notify('Repost published', original.itemName || original.caption || 'Your post');
+    }
+    function createInquiry(post) {
+      if (!post) return;
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = {
+        id: 'inq-' + Date.now(),
+        postId: post.id,
+        item: post.itemName || post.caption || 'Item',
+        sellerSlug: post.storeSlug,
+        sellerName: post.storeName,
+        buyerName: 'You',
+        message: 'I would like to buy this item.',
+        type: 'buy_request',
+        status: 'pending',
+        amount: Number(post.price) || 0,
+        delivery: false,
+        createdAt: Date.now()
+      };
+      inquiries.unshift(inquiry);
+      saveStoreMap(INQUIRIES_KEY, inquiries);
+      if (supaClient && autoStore) {
+        supaClient.from('inquiries').insert({
+          post_id: post.id,
+          seller_id: autoStore.user_id || autoStore.id || null,
+          buyer_id: null,
+          buyer_name: 'You',
+          message: inquiry.message,
+          type: 'buy_request',
+          status: 'pending',
+          amount: inquiry.amount
+        }).then(function () {});
+      }
+      notify('Buy request sent', 'Waiting for ' + (post.storeName || 'the seller') + ' to accept.');
+      showSocialToast('Buy request sent to the seller.', false);
+      closeModal('post-detail-modal');
+      renderInbox();
+    }
+    function renderInbox() {
+      var listEl = doc.getElementById('inbox-list');
+      if (!listEl) return;
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      if (!inquiries.length) {
+        listEl.innerHTML = '<p class="inbox-note">No inquiries yet.</p>';
+        return;
+      }
+      listEl.innerHTML = inquiries.map(function (inquiry) {
+        var accepted = inquiry.status === 'accepted';
+        var paid = inquiry.status === 'paid';
+        return '<article class="inquiry-card">' +
+          '<h3>' + escapeHtml(inquiry.item) + '</h3>' +
+          '<p>From ' + escapeHtml(inquiry.buyerName || ' buyer') + ' · ' + escapeHtml(inquiry.message || 'Buy request') + '</p>' +
+          '<p>Status: ' + (paid ? 'Paid' : accepted ? 'Accepted' : 'Pending') + ' · MVR ' + escapeHtml(inquiry.amount || 0) + '</p>' +
+          (inquiry.status === 'pending'
+            ? '<button type="button" class="btn-primary btn-full" data-accept-inquiry="' + escapeAttr(inquiry.id) + '">Accept request</button>'
+            : accepted
+              ? '<button type="button" class="btn-secondary btn-full" data-pay-inquiry="' + escapeAttr(inquiry.id) + '">Pay &amp; upload slip</button>'
+              : '') +
+          '</article>';
+      }).join('');
+    }
+    function acceptInquiry(id) {
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = inquiries.find(function (item) { return item.id === id; });
+      if (!inquiry) return;
+      inquiry.status = 'accepted';
+      inquiry.acceptedAt = Date.now();
+      saveStoreMap(INQUIRIES_KEY, inquiries);
+      notify('Request accepted', inquiry.item + ' · MVR ' + inquiry.amount);
+      renderInbox();
+      showSocialToast('Request accepted. Buyer can pay now.', false);
+    }
+    function openPaymentWall(id) {
+      activeInquiryId = id;
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = inquiries.find(function (item) { return item.id === id; });
+      if (!inquiry) return;
+      var summary = doc.getElementById('payment-summary');
+      if (summary) summary.textContent = inquiry.item + ' · MVR ' + inquiry.amount;
+      var delivery = doc.getElementById('payment-delivery');
+      if (delivery) delivery.checked = Boolean(inquiry.delivery);
+      openModal('payment-wall-modal');
+    }
+    function submitPayment() {
+      if (!activeInquiryId) return;
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = inquiries.find(function (item) { return item.id === activeInquiryId; });
+      if (!inquiry) return;
+      var delivery = doc.getElementById('payment-delivery');
+      var slip = doc.getElementById('payment-slip');
+      if (!slip || !slip.files || !slip.files[0]) {
+        var status = doc.getElementById('payment-status');
+        if (status) status.textContent = 'Upload the payment slip first.';
+        return;
+      }
+      inquiry.delivery = Boolean(delivery && delivery.checked);
+      inquiry.amount = (Number(inquiry.amount) || 0) + (inquiry.delivery ? 5 : 0);
+      inquiry.status = 'paid';
+      inquiry.paidAt = Date.now();
+      inquiry.slipName = slip.files[0].name;
+      saveStoreMap(INQUIRIES_KEY, inquiries);
+      notify('Payment submitted', inquiry.item + ' · MVR ' + inquiry.amount);
+      closeModal('payment-wall-modal');
+      renderInbox();
+      showSocialToast('Payment slip uploaded.', false);
+    }
+
+    function isOwnPost(post) {
+      if (!post || !autoStore) return false;
+      return post.storeSlug === autoStore.slug || post.store_slug === autoStore.slug ||
+        post.user_id === autoStore.user_id || post.storeName === autoStore.name;
+    }
+    function notify(title, body) {
+      var list = loadStoreMap(NOTIFICATIONS_KEY, []);
+      list.unshift({ id: 'note-' + Date.now(), title: title, body: body, read: false, createdAt: Date.now() });
+      saveStoreMap(NOTIFICATIONS_KEY, list.slice(0, 50));
+    }
+    function canPublish() {
+      if (isPremiumUser) return true;
+      var now = Date.now();
+      var dayStart = new Date();
+      dayStart.setHours(0, 0, 0, 0);
+      var monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+      var posts = loadUserPosts().filter(function (post) { return !post.isRepost; });
+      var daily = posts.filter(function (post) { return post.createdAt >= dayStart.getTime(); });
+      var monthly = posts.filter(function (post) { return post.createdAt >= monthStart.getTime(); });
+      if (daily.length >= 5) {
+        showSocialToast('Daily limit reached: 5 posts per day for free shops.', true);
+        return false;
+      }
+      if (monthly.length >= 15) {
+        showSocialToast('Monthly limit reached: 15 posts. Delete a post to add another.', true);
+        return false;
+      }
+      return true;
+    }
+
+    var interactions = loadStoreMap(INTERACTIONS_KEY, {});
+    var commentPostId = null;
+    var activeInquiryId = null;
     var storeProfiles = {};
     try {
       storeProfiles = JSON.parse(storeProfilesEl ? storeProfilesEl.textContent : '{}');
@@ -910,12 +1132,18 @@
               (post.itemName ? '<h3 class="post-item-title">' + escapeHtml(post.itemName) + '</h3>' : '') +
               '<p class="post-caption">' + escapeHtml(post.caption) + '</p>' +
             '</div>' +
+            '<div class="post-actions">' +
+              '<button type="button" class="post-action' + (interactions[post.id] && interactions[post.id].liked ? ' is-active' : '') + '" data-like="' + escapeAttr(post.id) + '">♥ <span>' + ((Number(post.likes) || 0) + (interactions[post.id] && interactions[post.id].liked ? 1 : 0)) + '</span></button>' +
+              '<button type="button" class="post-action" data-comment="' + escapeAttr(post.id) + '">💬 <span>' + ((interactions[post.id] && interactions[post.id].comments ? interactions[post.id].comments.length : 0) + (Number(post.comments) || 0)) + '</span></button>' +
+              '<button type="button" class="post-action" data-share="' + escapeAttr(post.id) + '">↗ <span>' + (Number(post.shares) || 0) + '</span></button>' +
+              (isPremiumUser && isOwnPost(post) ? '<button type="button" class="post-action" data-repost="' + escapeAttr(post.id) + '">⟳ Repost</button>' : '') +
+            '</div>' +
             '<div class="post-card-foot">' +
               '<div class="post-foot-tags">' +
                 '<button type="button" class="post-cat-pill" data-filter-cat="' + escapeAttr(post.categorySlug) + '">#' + escapeHtml(post.categoryTitle || post.categorySlug) + '</button>' +
                 (post.availability ? '<span class="post-avail-pill' + (post.availability === 'Ready In Stock' ? ' is-ready' : '') + '">' + escapeHtml(post.availability) + '</span>' : '') +
               '</div>' +
-              '<button type="button" class="post-buy-btn" data-view-post="' + escapeAttr(post.id) + '">Tap to buy →</button>' +
+              '<button type="button" class="post-buy-btn" data-buy="' + escapeAttr(post.id) + '">Tap to buy →</button>' +
             '</div>' +
           '</article>'
         );
@@ -1012,6 +1240,52 @@
       var closeModalBtn = event.target.closest('[data-close-modal]');
       if (closeModalBtn) {
         closeModal(closeModalBtn.getAttribute('data-close-modal'));
+        return;
+      }
+
+      var likeBtn = event.target.closest('[data-like]');
+      if (likeBtn) {
+        var id = likeBtn.getAttribute('data-like');
+        if (!interactions[id]) interactions[id] = {};
+        interactions[id].liked = !interactions[id].liked;
+        saveStoreMap(INTERACTIONS_KEY, interactions);
+        renderFeed();
+        return;
+      }
+      var commentBtn = event.target.closest('[data-comment]');
+      if (commentBtn) {
+        commentPostId = commentBtn.getAttribute('data-comment');
+        var commentText = doc.getElementById('comment-text');
+        if (commentText) commentText.value = '';
+        updateCommentCount();
+        openModal('comment-modal');
+        return;
+      }
+      var shareBtn = event.target.closest('[data-share]');
+      if (shareBtn) {
+        var shareId = shareBtn.getAttribute('data-share');
+        var post = findPost(shareId);
+        var shareText = post ? (post.itemName || post.caption || 'Ganelaamu post') : 'Ganelaamu';
+        if (navigator.share) {
+          navigator.share({ title: 'Ganelaamu', text: shareText, url: location.href }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(location.href).catch(function () {});
+        }
+        if (!interactions[shareId]) interactions[shareId] = {};
+        interactions[shareId].shares = (interactions[shareId].shares || 0) + 1;
+        saveStoreMap(INTERACTIONS_KEY, interactions);
+        showSocialToast('Link shared.', false);
+        renderFeed();
+        return;
+      }
+      var repostBtn = event.target.closest('[data-repost]');
+      if (repostBtn) {
+        repostPost(repostBtn.getAttribute('data-repost'));
+        return;
+      }
+      var buyBtn = event.target.closest('[data-buy]');
+      if (buyBtn) {
+        openPostDetail(buyBtn.getAttribute('data-buy'));
         return;
       }
 
@@ -1138,8 +1412,7 @@
       var buyActionsEl = doc.getElementById('detail-buy-actions');
       buyActionsEl.innerHTML = actionsHtml;
       doc.getElementById('detail-quick-buy-btn').addEventListener('click', function () {
-        showSocialToast('Order interest sent to ' + post.storeName + '!', false);
-        closeModal('post-detail-modal');
+        createInquiry(post);
       });
 
       openModal('post-detail-modal');
@@ -1271,6 +1544,7 @@
     if (composerForm) {
       composerForm.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (!canPublish()) return;
         var catSelect = doc.getElementById('post-category');
         var catSlug = catSelect.value;
         var catTitle = catSelect.options[catSelect.selectedIndex].textContent;
@@ -1337,6 +1611,48 @@
       });
     }
 
+    var commentInput = doc.getElementById('comment-text');
+    if (commentInput) commentInput.addEventListener('input', updateCommentCount);
+    var commentSubmit = doc.getElementById('comment-submit');
+    if (commentSubmit) commentSubmit.addEventListener('click', submitComment);
+    var paymentSubmit = doc.getElementById('payment-submit');
+    if (paymentSubmit) paymentSubmit.addEventListener('click', submitPayment);
+
+    var inboxList = doc.getElementById('inbox-list');
+    if (inboxList) {
+      inboxList.addEventListener('click', function (event) {
+        var accept = event.target.closest('[data-accept-inquiry]');
+        if (accept) { acceptInquiry(accept.getAttribute('data-accept-inquiry')); return; }
+        var pay = event.target.closest('[data-pay-inquiry]');
+        if (pay) openPaymentWall(pay.getAttribute('data-pay-inquiry'));
+      });
+    }
+
+    var pushButton = doc.getElementById('enable-push-btn');
+    if (pushButton && 'serviceWorker' in navigator && window.PushManager) {
+      pushButton.addEventListener('click', async function () {
+        var status = doc.getElementById('push-status');
+        try {
+          var registration = await navigator.serviceWorker.ready;
+          var subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: 'PLACEHOLDER_VAPID_PUBLIC_KEY'
+          });
+          saveStoreMap('ganelaamu-push-subscription-v1', JSON.parse(JSON.stringify(subscription)));
+          if (supaClient) {
+            var result = await supaClient.auth.getSession();
+            var session = result.data && result.data.session;
+            if (session) await supaClient.from('profiles').update({ push_subscription: subscription }).eq('id', session.user.id);
+          }
+          if (status) status.textContent = 'Notifications enabled.';
+          notify('Notifications enabled', 'You will receive buy request updates.');
+        } catch (error) {
+          if (status) status.textContent = 'Push is unavailable until VAPID keys are configured.';
+        }
+      });
+    }
+
+    renderInbox();
     renderFeed();
     renderStoresDirectory();
   }

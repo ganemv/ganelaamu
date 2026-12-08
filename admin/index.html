@@ -456,6 +456,7 @@
       <option value="Groceries">Groceries</option><option value="Home food">Home food</option><option value="Restaurant &amp; café">Restaurant &amp; café</option><option value="Bakery &amp; cakes">Bakery &amp; cakes</option><option value="Snacks &amp; treats">Snacks &amp; treats</option><option value="Fish &amp; seafood">Fish &amp; seafood</option><option value="Fashion &amp; clothing">Fashion &amp; clothing</option><option value="Beauty &amp; cosmetics">Beauty &amp; cosmetics</option><option value="Electronics">Electronics</option><option value="Top-ups &amp; gift cards">Top-ups &amp; gift cards</option><option value="Toys &amp; games">Toys &amp; games</option><option value="Baby &amp; kids">Baby &amp; kids</option><option value="Books &amp; stationery">Books &amp; stationery</option><option value="Home &amp; living">Home &amp; living</option><option value="Crafts &amp; handmade">Crafts &amp; handmade</option><option value="Flowers &amp; gifts">Flowers &amp; gifts</option><option value="Motorbike &amp; auto parts">Motorbike &amp; auto parts</option><option value="Salons &amp; spas">Salons &amp; spas</option><option value="Trips &amp; activities">Trips &amp; activities</option><option value="Sports &amp; classes">Sports &amp; classes</option><option value="Other">Other</option>
     </select>
     <button id="btn-add-shop" class="admin-btn admin-btn-primary">+ Add New Shop</button>
+    <button id="btn-export-month" class="admin-btn admin-btn-outline" title="Generate monthly delivery CSV in Supabase Storage">📄 Export month</button>
     <button id="btn-delete-all-shops" class="admin-btn admin-btn-danger" title="Delete all shops from Supabase">🗑️ Delete All Shops</button>
   </div>
 
@@ -489,10 +490,10 @@
     <div class="admin-table-wrap">
       <table class="admin-table">
         <thead>
-          <tr><th>User</th><th>Phone</th><th>Status</th><th style="text-align: right;">Action</th></tr>
+          <tr><th>User</th><th>Phone</th><th>Premium</th><th>Admin</th><th style="text-align: right;">Actions</th></tr>
         </thead>
         <tbody id="admin-users-tbody">
-          <tr><td colspan="4" style="text-align: center; padding: 24px; color: #9ca3af;">Press “Load users”.</td></tr>
+          <tr><td colspan="5" style="text-align: center; padding: 24px; color: #9ca3af;">Press “Load users”.</td></tr>
         </tbody>
       </table>
     </div>
@@ -881,18 +882,20 @@
 
   async function loadUsers() {
     var tbody = document.getElementById('admin-users-tbody');
-    emptyAdminRow(tbody, 'Loading users...', 4);
+    emptyAdminRow(tbody, 'Loading users...', 5);
     try {
       var result = await supabase.functions.invoke('admin-users', { body: { action: 'list' } });
       if (result.error) throw result.error;
       var users = (result.data && (result.data.users || result.data)) || [];
       tbody.innerHTML = '';
       if (!users.length) {
-        emptyAdminRow(tbody, 'No users returned. Deploy the admin-users Edge Function.', 4);
+        emptyAdminRow(tbody, 'No users returned. Deploy the admin-users Edge Function.', 5);
         return;
       }
       users.forEach(function (user) {
-        var premium = Boolean(user.app_metadata && user.app_metadata.premium === true);
+        var meta = user.app_metadata || {};
+        var premium = meta.premium === true;
+        var admin = meta.role === 'admin' || meta.admin === true;
         var row = document.createElement('tr');
         var emailCell = document.createElement('td');
         emailCell.textContent = user.email || '—';
@@ -903,40 +906,50 @@
         badge.className = 'premium-badge' + (premium ? '' : ' is-free');
         badge.textContent = premium ? 'Premium' : 'Free';
         statusCell.appendChild(badge);
+        var adminCell = document.createElement('td');
+        var adminBadge = document.createElement('span');
+        adminBadge.className = 'premium-badge' + (admin ? '' : ' is-free');
+        adminBadge.textContent = admin ? 'Admin' : 'User';
+        adminCell.appendChild(adminBadge);
         var actionCell = document.createElement('td');
         actionCell.style.textAlign = 'right';
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'admin-btn ' + (premium ? 'admin-btn-outline' : 'admin-btn-primary');
-        button.textContent = premium ? 'Remove premium' : 'Grant premium';
-        button.setAttribute('data-premium-id', user.id);
-        button.setAttribute('data-premium-next', premium ? 'false' : 'true');
-        actionCell.appendChild(button);
-        row.append(emailCell, phoneCell, statusCell, actionCell);
+        var premiumButton = document.createElement('button');
+        premiumButton.type = 'button';
+        premiumButton.className = 'admin-btn ' + (premium ? 'admin-btn-outline' : 'admin-btn-primary');
+        premiumButton.textContent = premium ? 'Remove premium' : 'Grant premium';
+        premiumButton.setAttribute('data-premium-id', user.id);
+        premiumButton.setAttribute('data-premium-next', premium ? 'false' : 'true');
+        var adminButton = document.createElement('button');
+        adminButton.type = 'button';
+        adminButton.className = 'admin-btn ' + (admin ? 'admin-btn-outline' : 'admin-btn-primary');
+        adminButton.textContent = admin ? 'Remove admin' : 'Grant admin';
+        adminButton.setAttribute('data-admin-id', user.id);
+        adminButton.setAttribute('data-admin-next', admin ? 'false' : 'true');
+        actionCell.append(premiumButton, adminButton);
+        row.append(emailCell, phoneCell, statusCell, adminCell, actionCell);
         tbody.appendChild(row);
       });
     } catch (error) {
-      emptyAdminRow(tbody, 'Error: ' + (error.message || 'could not load users'), 4);
+      emptyAdminRow(tbody, 'Error: ' + (error.message || 'could not load users'), 5);
     }
   }
 
   document.getElementById('admin-users-tbody').addEventListener('click', async function (event) {
-    var button = event.target.closest('[data-premium-id]');
+    var premiumButton = event.target.closest('[data-premium-id]');
+    var adminButton = event.target.closest('[data-admin-id]');
+    var button = premiumButton || adminButton;
     if (!button) return;
     button.disabled = true;
     try {
-      var result = await supabase.functions.invoke('admin-users', {
-        body: {
-          action: 'set-premium',
-          userId: button.getAttribute('data-premium-id'),
-          premium: button.getAttribute('data-premium-next') === 'true'
-        }
-      });
+      var body = premiumButton
+        ? { action: 'set-premium', userId: premiumButton.getAttribute('data-premium-id'), premium: premiumButton.getAttribute('data-premium-next') === 'true' }
+        : { action: 'set-admin', userId: adminButton.getAttribute('data-admin-id'), admin: adminButton.getAttribute('data-admin-next') === 'true' };
+      var result = await supabase.functions.invoke('admin-users', { body: body });
       if (result.error) throw result.error;
-      showToast('Premium access updated.', false);
+      showToast((premiumButton ? 'Premium' : 'Admin') + ' access updated.', false);
       await loadUsers();
     } catch (error) {
-      showToast('Error: ' + (error.message || 'could not update premium'), true);
+      showToast('Error: ' + (error.message || 'could not update access'), true);
       button.disabled = false;
     }
   });
@@ -999,6 +1012,21 @@
     } catch (error) {
       showToast('Error: ' + (error.message || 'could not save category'), true);
       button.disabled = false;
+    }
+  });
+
+  document.getElementById('btn-export-month').addEventListener('click', async () => {
+    var now = new Date();
+    var last = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    var month = last.getFullYear() + '-' + String(last.getMonth() + 1).padStart(2, '0');
+    var chosen = window.prompt('Month to export (YYYY-MM):', month);
+    if (!chosen) return;
+    try {
+      var result = await supabase.functions.invoke('monthly-report', { body: { month: chosen } });
+      if (result.error) throw result.error;
+      showToast('Monthly CSV generated in transaction-csv/' + chosen + '/', false);
+    } catch (error) {
+      showToast('Export failed: ' + (error.message || 'function unavailable'), true);
     }
   });
 

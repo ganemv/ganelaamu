@@ -86,6 +86,17 @@
     </div>
   </div>
 
+  <!-- INBOX: BUY REQUESTS AND MESSAGES -->
+  <div class="tab-panel is-hidden" data-tab-panel="inquiries">
+    <div class="inbox-shell">
+      <h2>Inquiries</h2>
+      <p class="inbox-note">Buy requests and messages from buyers appear here.</p>
+      <div id="inbox-list" class="inbox-list"></div>
+      <button type="button" class="btn-secondary btn-full" id="enable-push-btn">Enable notifications</button>
+      <p id="push-status" class="field-hint" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
   <!-- TAB 2: ALL STORES WITH CATEGORIES AT THE TOP -->
   <div class="tab-panel is-hidden" data-tab-panel="stores">
     <div class="home-body">
@@ -156,6 +167,10 @@
   <button type="button" class="bottom-nav-btn" data-app-tab="stores">
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"></path><path d="M4 9.5V20h16V9.5"></path><path d="M9 20v-5h6v5"></path></svg>
     <span>Stores</span>
+  </button>
+  <button type="button" class="bottom-nav-btn" data-app-tab="inquiries" aria-label="Inquiries">
+    <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="m4 7 8 6 8-6"></path></svg>
+    <span>Inbox</span>
   </button>
   <a class="bottom-nav-btn" id="my-shop-tab" href="/open-shop">
     <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
@@ -297,6 +312,40 @@
 
       <button type="submit" class="btn-primary btn-full publish-listing-btn">Publish Listing</button>
     </form>
+  </div>
+</div>
+
+<!-- Comment Modal -->
+<div class="social-modal-backdrop is-hidden" id="comment-modal" role="dialog" aria-modal="true" aria-labelledby="comment-modal-title">
+  <div class="social-modal">
+    <div class="social-modal-head">
+      <h2 id="comment-modal-title">Add a comment</h2>
+      <button type="button" class="sheet-close" data-close-modal="comment-modal" aria-label="Close">×</button>
+    </div>
+    <div class="comment-modal-body">
+      <label for="comment-text">Comment (max 15 words)</label>
+      <textarea id="comment-text" rows="3" placeholder="Write a short comment..."></textarea>
+      <p id="comment-word-count" class="field-hint" role="status" aria-live="polite">0 / 15 words</p>
+      <button type="button" class="btn-primary btn-full" id="comment-submit">Post comment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Wall Modal -->
+<div class="social-modal-backdrop is-hidden" id="payment-wall-modal" role="dialog" aria-modal="true" aria-labelledby="payment-wall-title">
+  <div class="social-modal">
+    <div class="social-modal-head">
+      <h2 id="payment-wall-title">Complete payment</h2>
+      <button type="button" class="sheet-close" data-close-modal="payment-wall-modal" aria-label="Close">×</button>
+    </div>
+    <div class="payment-wall-body">
+      <p id="payment-summary"></p>
+      <label class="payment-delivery"><input type="checkbox" id="payment-delivery"> Delivery · +5 MVR</label>
+      <p class="field-hint">Transfer the total to <b>ACCOUNT NUMBER PLACEHOLDER</b>, then upload the slip.</p>
+      <input type="file" id="payment-slip" accept="image/*">
+      <button type="button" class="btn-primary btn-full" id="payment-submit">Upload slip</button>
+      <p id="payment-status" class="field-hint" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
