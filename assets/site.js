@@ -763,6 +763,7 @@
     var INTERACTIONS_KEY = 'ganelaamu-interactions-v1';
     var INQUIRIES_KEY = 'ganelaamu-inquiries-v1';
     var NOTIFICATIONS_KEY = 'ganelaamu-notifications-v1';
+    var CART_KEY = 'ganelaamu-cart-v1';
     var supaClient = window.supabase && window.supabase.createClient('https://okapvupozbtrbaeqgqof.supabase.co', 'sb_publishable_AfCsX6IpwqtC52V1rIvbrg_2sE8Ui__');
     var activeTab = 'home';
     var activeFeedCat = 'all';
@@ -789,6 +790,30 @@
       } catch (error) {
         /* storage may be full */
       }
+    }
+    function loadCart() {
+      return loadStoreMap(CART_KEY, []);
+    }
+    function saveCart(cart) {
+      saveStoreMap(CART_KEY, cart);
+    }
+    function addToCart(post) {
+      if (!post) return;
+      var cart = loadCart();
+      var existing = cart.find(function (item) { return item.postId === post.id; });
+      if (existing) existing.qty += 1;
+      else cart.push({
+        postId: post.id,
+        storeSlug: post.storeSlug,
+        storeName: post.storeName,
+        item: post.itemName || post.caption || 'Item',
+        price: Number(post.price) || 0,
+        qty: 1
+      });
+      saveCart(cart);
+      showSocialToast('Added to cart.', false);
+      closeModal('post-detail-modal');
+      renderInbox();
     }
     function countWords(text) {
       return String(text || '').trim().split(/\s+/).filter(Boolean).length;
@@ -892,25 +917,98 @@
     function renderInbox() {
       var listEl = doc.getElementById('inbox-list');
       if (!listEl) return;
+      var cart = loadCart();
+      var groups = {};
+      cart.forEach(function (item) {
+        var key = item.storeSlug || item.storeName || 'shop';
+        if (!groups[key]) groups[key] = { name: item.storeName || 'Shop', items: [], total: 0 };
+        groups[key].items.push(item);
+        groups[key].total += (Number(item.price) || 0) * (Number(item.qty) || 1);
+      });
+      var cartHtml = Object.keys(groups).length
+        ? '<section class="inbox-section"><h3>Your cart</h3>' + Object.keys(groups).map(function (key) {
+            var group = groups[key];
+            return '<article class="inquiry-card">' +
+              '<h3>' + escapeHtml(group.name) + '</h3>' +
+              '<p>' + group.items.map(function (item) { return escapeHtml(item.item) + ' × ' + item.qty; }).join(', ') + '</p>' +
+              '<p>Shop total: MVR ' + escapeHtml(group.total) + '</p>' +
+              '<button type="button" class="btn-primary btn-full" data-send-cart="' + escapeAttr(key) + '">Send buy request to this shop</button>' +
+              '</article>';
+          }).join('') + '</section>'
+        : '';
+
       var inquiries = loadStoreMap(INQUIRIES_KEY, []);
-      if (!inquiries.length) {
-        listEl.innerHTML = '<p class="inbox-note">No inquiries yet.</p>';
-        return;
-      }
-      listEl.innerHTML = inquiries.map(function (inquiry) {
-        var accepted = inquiry.status === 'accepted';
-        var paid = inquiry.status === 'paid';
-        return '<article class="inquiry-card">' +
-          '<h3>' + escapeHtml(inquiry.item) + '</h3>' +
-          '<p>From ' + escapeHtml(inquiry.buyerName || ' buyer') + ' · ' + escapeHtml(inquiry.message || 'Buy request') + '</p>' +
-          '<p>Status: ' + (paid ? 'Paid' : accepted ? 'Accepted' : 'Pending') + ' · MVR ' + escapeHtml(inquiry.amount || 0) + '</p>' +
-          (inquiry.status === 'pending'
-            ? '<button type="button" class="btn-primary btn-full" data-accept-inquiry="' + escapeAttr(inquiry.id) + '">Accept request</button>'
-            : accepted
-              ? '<button type="button" class="btn-secondary btn-full" data-pay-inquiry="' + escapeAttr(inquiry.id) + '">Pay &amp; upload slip</button>'
-              : '') +
-          '</article>';
-      }).join('');
+      var inquiryHtml = inquiries.length
+        ? inquiries.map(function (inquiry) {
+            var status = inquiry.status === 'paid' ? 'Sale complete' : inquiry.status === 'accepted' ? 'Accepted' : inquiry.status === 'declined' ? 'Declined — out of stock' : 'Pending';
+            var details = inquiry.items
+              ? inquiry.items.map(function (item) { return escapeHtml(item.item) + ' × ' + item.qty; }).join(', ')
+              : escapeHtml(inquiry.item || 'Item');
+            return '<article class="inquiry-card">' +
+              '<h3>' + escapeHtml(inquiry.sellerName || 'Shop') + '</h3>' +
+              '<p>' + details + '</p>' +
+              '<p>Status: ' + status + ' · Item total: MVR ' + escapeHtml(inquiry.amount || 0) + '</p>' +
+              (inquiry.status === 'pending'
+                ? '<button type="button" class="btn-primary btn-full" data-accept-inquiry="' + escapeAttr(inquiry.id) + '">Accept request</button>' +
+                  '<button type="button" class="btn-secondary btn-full" data-decline-inquiry="' + escapeAttr(inquiry.id) + '">Decline — out of stock</button>'
+                : inquiry.status === 'accepted'
+                  ? '<button type="button" class="btn-secondary btn-full" data-pay-inquiry="' + escapeAttr(inquiry.id) + '">Pay &amp; upload slip</button>'
+                  : inquiry.status === 'paid'
+                    ? '<p class="field-hint">Account: ACCOUNT NUMBER PLACEHOLDER · Slip: ' + escapeHtml(inquiry.slipName || 'uploaded') + '</p>' +
+                      (inquiry.delivery ? '<p class="field-hint">Delivery fee pending: MVR 5</p>' : '')
+                    : '') +
+              '</article>';
+          }).join('')
+        : '<p class="inbox-note">No inquiries yet.</p>';
+
+      var notes = loadStoreMap(NOTIFICATIONS_KEY, []).slice(0, 3);
+      var notesHtml = notes.length
+        ? '<section class="inbox-section"><h3>Notifications</h3>' + notes.map(function (note) {
+            return '<p class="field-hint">' + escapeHtml(note.title) + ' — ' + escapeHtml(note.body) + '</p>';
+          }).join('') + '</section>'
+        : '';
+
+      listEl.innerHTML = cartHtml + '<section class="inbox-section"><h3>Inquiries</h3>' + inquiryHtml + '</section>' + notesHtml;
+    }
+    function sendCartInquiry(slug) {
+      var cart = loadCart();
+      var items = cart.filter(function (item) { return (item.storeSlug || item.storeName || 'shop') === slug; });
+      if (!items.length) return;
+      var total = items.reduce(function (sum, item) { return sum + (Number(item.price) || 0) * (Number(item.qty) || 1); }, 0);
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = {
+        id: 'inq-' + Date.now(),
+        postId: items[0].postId,
+        items: items,
+        item: items.map(function (item) { return item.item; }).join(', '),
+        sellerSlug: slug,
+        sellerName: items[0].storeName || 'Shop',
+        buyerName: 'You',
+        message: 'Buy request for ' + items.length + ' item(s).',
+        type: 'buy_request',
+        status: 'pending',
+        amount: total,
+        delivery: false,
+        createdAt: Date.now()
+      };
+      inquiries.unshift(inquiry);
+      saveStoreMap(INQUIRIES_KEY, inquiries);
+      saveCart(cart.filter(function (item) { return (item.storeSlug || item.storeName || 'shop') !== slug; }));
+      notify('Buy request sent', inquiry.sellerName + ' · MVR ' + total);
+      showSocialToast('Buy request sent to ' + inquiry.sellerName + '.', false);
+      renderInbox();
+    }
+    function declineInquiry(id) {
+      var inquiries = loadStoreMap(INQUIRIES_KEY, []);
+      var inquiry = inquiries.find(function (item) { return item.id === id; });
+      if (!inquiry) return;
+      inquiry.status = 'declined';
+      inquiry.declineMessage = 'Out of stock';
+      inquiry.declinedAt = Date.now();
+      saveStoreMap(INQUIRIES_KEY, inquiries);
+      notify('Request declined', inquiry.item + ' — out of stock');
+      renderInbox();
+      showSocialToast('Buyer notified: out of stock.', false);
     }
     function acceptInquiry(id) {
       var inquiries = loadStoreMap(INQUIRIES_KEY, []);
@@ -951,8 +1049,11 @@
       inquiry.status = 'paid';
       inquiry.paidAt = Date.now();
       inquiry.slipName = slip.files[0].name;
+      inquiry.sellerStatus = 'sale_complete';
+      inquiry.deliveryPaid = false;
       saveStoreMap(INQUIRIES_KEY, inquiries);
-      notify('Payment submitted', inquiry.item + ' · MVR ' + inquiry.amount);
+      notify('Sale complete', inquiry.item + ' · MVR ' + inquiry.amount);
+      if (inquiry.delivery) notify('Delivery fee pending', 'MVR 5 awaiting admin billing.');
       closeModal('payment-wall-modal');
       renderInbox();
       showSocialToast('Payment slip uploaded.', false);
@@ -1407,12 +1508,12 @@
       if (post.viber) {
         actionsHtml += '<a class="btn-secondary detail-action-btn" href="viber://chat?number=' + encodeURIComponent(post.viber) + '">Order on Viber</a>';
       }
-      actionsHtml += '<button type="button" class="btn-secondary detail-action-btn" id="detail-quick-buy-btn">Send Buy Request</button>';
+      actionsHtml += '<button type="button" class="btn-secondary detail-action-btn" id="detail-quick-buy-btn">Add to cart</button>';
 
       var buyActionsEl = doc.getElementById('detail-buy-actions');
       buyActionsEl.innerHTML = actionsHtml;
       doc.getElementById('detail-quick-buy-btn').addEventListener('click', function () {
-        createInquiry(post);
+        addToCart(post);
       });
 
       openModal('post-detail-modal');
@@ -1621,8 +1722,12 @@
     var inboxList = doc.getElementById('inbox-list');
     if (inboxList) {
       inboxList.addEventListener('click', function (event) {
+        var send = event.target.closest('[data-send-cart]');
+        if (send) { sendCartInquiry(send.getAttribute('data-send-cart')); return; }
         var accept = event.target.closest('[data-accept-inquiry]');
         if (accept) { acceptInquiry(accept.getAttribute('data-accept-inquiry')); return; }
+        var decline = event.target.closest('[data-decline-inquiry]');
+        if (decline) { declineInquiry(decline.getAttribute('data-decline-inquiry')); return; }
         var pay = event.target.closest('[data-pay-inquiry]');
         if (pay) openPaymentWall(pay.getAttribute('data-pay-inquiry'));
       });

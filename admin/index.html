@@ -516,6 +516,24 @@
       </table>
     </div>
   </section>
+
+  <section class="admin-panel" aria-labelledby="admin-delivery-title">
+    <div class="admin-panel-head">
+      <h2 id="admin-delivery-title">Delivery tracking</h2>
+      <button type="button" id="btn-load-deliveries" class="admin-btn admin-btn-outline">Load deliveries</button>
+    </div>
+    <p class="admin-panel-note">Paid delivery orders from sellers. Clear fees once billed and paid to admin.</p>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Sale</th><th>Seller</th><th>Fee</th><th>Status</th><th style="text-align: right;">Actions</th></tr>
+        </thead>
+        <tbody id="admin-deliveries-tbody">
+          <tr><td colspan="5" style="text-align: center; padding: 24px; color: #9ca3af;">Press “Load deliveries”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <!-- Add / Edit Modal -->
@@ -1030,8 +1048,83 @@
     }
   });
 
+  function loadDeliveries() {
+    var tbody = document.getElementById('admin-deliveries-tbody');
+    var inquiries = [];
+    try {
+      inquiries = JSON.parse(localStorage.getItem('ganelaamu-inquiries-v1') || '[]');
+    } catch (error) {
+      inquiries = [];
+    }
+    var deliveries = inquiries.filter(function (item) { return item.status === 'paid' && item.delivery; });
+    tbody.innerHTML = '';
+    if (!deliveries.length) {
+      emptyAdminRow(tbody, 'No paid delivery orders.', 5);
+      return;
+    }
+    var options = ['started packing', 'delivery on the way', 'delivered to customer', 'delivered to ferry'];
+    deliveries.forEach(function (item) {
+      var row = document.createElement('tr');
+      var sale = document.createElement('td');
+      sale.textContent = item.item || 'Sale';
+      var seller = document.createElement('td');
+      seller.textContent = item.sellerName || 'Seller';
+      var fee = document.createElement('td');
+      fee.textContent = item.deliveryPaid ? 'Cleared' : 'MVR 5 pending';
+      var statusCell = document.createElement('td');
+      var select = document.createElement('select');
+      select.className = 'admin-select';
+      select.setAttribute('data-delivery-status', item.id);
+      options.forEach(function (option) {
+        var el = document.createElement('option');
+        el.value = option;
+        el.textContent = option;
+        el.selected = item.deliveryStatus === option;
+        select.appendChild(el);
+      });
+      statusCell.appendChild(select);
+      var action = document.createElement('td');
+      action.style.textAlign = 'right';
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'admin-btn ' + (item.deliveryPaid ? 'admin-btn-outline' : 'admin-btn-primary');
+      button.textContent = item.deliveryPaid ? 'Fee cleared' : 'Clear fee';
+      button.setAttribute('data-clear-fee', item.id);
+      button.disabled = Boolean(item.deliveryPaid);
+      action.appendChild(button);
+      row.append(sale, seller, fee, statusCell, action);
+      tbody.appendChild(row);
+    });
+  }
+
+  document.getElementById('admin-deliveries-tbody').addEventListener('change', function (event) {
+    var select = event.target.closest('[data-delivery-status]');
+    if (!select) return;
+    var inquiries = [];
+    try { inquiries = JSON.parse(localStorage.getItem('ganelaamu-inquiries-v1') || '[]'); } catch (error) { inquiries = []; }
+    var item = inquiries.find(function (entry) { return entry.id === select.getAttribute('data-delivery-status'); });
+    if (!item) return;
+    item.deliveryStatus = select.value;
+    localStorage.setItem('ganelaamu-inquiries-v1', JSON.stringify(inquiries));
+    showToast('Delivery status updated: ' + select.value, false);
+  });
+
+  document.getElementById('admin-deliveries-tbody').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-clear-fee]');
+    if (!button) return;
+    var inquiries = [];
+    try { inquiries = JSON.parse(localStorage.getItem('ganelaamu-inquiries-v1') || '[]'); } catch (error) { inquiries = []; }
+    var item = inquiries.find(function (entry) { return entry.id === button.getAttribute('data-clear-fee'); });
+    if (!item) return;
+    item.deliveryPaid = true;
+    localStorage.setItem('ganelaamu-inquiries-v1', JSON.stringify(inquiries));
+    showToast('Delivery fee cleared with admin.', false);
+    loadDeliveries();
+  });
+
   document.getElementById('btn-load-users').addEventListener('click', loadUsers);
   document.getElementById('btn-load-untagged').addEventListener('click', loadUntagged);
+  document.getElementById('btn-load-deliveries').addEventListener('click', loadDeliveries);
 
   initAuth();
 })();
