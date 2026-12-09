@@ -1026,28 +1026,33 @@ body.sheet-open { overflow: hidden; }
 
 .social-app .top-actions-bar {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: 12px;
   z-index: 35;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  margin: 12px auto 0;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
-  gap: 8px;
-  padding: max(10px, env(safe-area-inset-top, 0px)) 16px 6px;
-  background: var(--bg);
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--surface-ring, rgba(255, 255, 255, 0.35));
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .top-icon-btn {
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
+.top-icon-btn svg { inline-size: 20px; block-size: 20px; }
+.top-icon-btn:hover { background: color-mix(in srgb, var(--brand-blue) 12%, transparent); }
 .top-post-btn { color: var(--green-600); }
 .top-settings-btn { color: var(--ink-600); }
 .top-settings-btn[aria-current="page"] { color: var(--green-600); }
@@ -1055,7 +1060,7 @@ body.sheet-open { overflow: hidden; }
 .top-icon-btn:active { transform: scale(0.94); }
 .top-icon-btn:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; border-radius: 6px; }
 .location-select {
-  min-block-size: 44px;
+  min-block-size: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1072,7 +1077,7 @@ body.sheet-open { overflow: hidden; }
 }
 
 .social-app .page {
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 
 .post-cta-btn {
@@ -1738,31 +1743,30 @@ body.sheet-open { overflow: hidden; }
 .feed-empty h3 { margin: 0 0 6px; color: var(--ink-900); }
 .feed-empty p { margin: 0 0 16px; color: var(--ink-500); font-size: 14px; }
 
-/* Mobile Bottom Nav — one compact navigation bar on small screens */
+/* Floating frosted bottom navigation */
 .mobile-bottom-nav {
   position: fixed;
-  inset-block-end: 0;
-  inset-inline: 0;
+  inset-block-end: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  inset-inline: 12px;
   z-index: 60;
   max-inline-size: 480px;
   margin-inline: auto;
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-block-start: 1px solid var(--ink-200);
-  box-shadow: 0 -8px 24px -20px rgba(22, 32, 27, 0.5);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--surface) 64%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--surface-ring, rgba(255, 255, 255, 0.4));
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  gap: 2px;
+  padding: 7px;
   transition: transform 0.2s ease;
-}
-@supports (backdrop-filter: blur(1px)) {
-  .mobile-bottom-nav { backdrop-filter: blur(16px); }
 }
 .bottom-nav-btn {
   position: relative;
-  min-block-size: 48px;
-  border-radius: 14px;
+  min-block-size: 54px;
+  border-radius: 20px;
   color: var(--ink-500);
   display: flex;
   flex-direction: column;
@@ -1773,26 +1777,27 @@ body.sheet-open { overflow: hidden; }
   font-weight: 650;
   line-height: 1.2;
   text-decoration: none;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
-.bottom-nav-btn svg { width: 21px; height: 21px; }
-.bottom-nav-btn:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
+.bottom-nav-btn svg { inline-size: 22px; block-size: 22px; }
+.bottom-nav-btn:active { transform: scale(0.95); }
+.bottom-nav-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
 .bottom-nav-btn.is-active,
 .bottom-nav-btn[aria-current="page"] {
-  color: var(--green-600);
-  background: var(--green-50);
+  color: var(--brand-blue);
+  background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
 }
-.bottom-nav-btn.is-active::before,
-.bottom-nav-btn[aria-current="page"]::before {
+.bottom-nav-btn.is-active::after,
+.bottom-nav-btn[aria-current="page"]::after {
   content: "";
   position: absolute;
-  inset-block-start: 0;
+  inset-block-end: 5px;
   inset-inline-start: 50%;
   transform: translateX(-50%);
-  inline-size: 24px;
-  block-size: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--green-500);
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--brand-blue);
 }
 .bottom-post-circle {
   inline-size: 34px;
